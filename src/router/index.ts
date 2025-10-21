@@ -25,12 +25,12 @@
 
 import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '../views/HomeView.vue';
-import AirplaneListView from '../views/HomeView.vue';
+import AirplaneListView from '../views/AirplanesView.vue';
 import AirplaneCreateView from '../views/HomeView.vue';
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
-  { path: '/airplanes/all', name: 'airplanes', component: AirplaneListView },
+  { path: '/airplanes', name: 'airplanes', component: AirplaneListView },
   { path: '/airplanes/create', name: 'create-airplane', component: AirplaneCreateView },
 ];
 
