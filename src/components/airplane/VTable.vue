@@ -63,7 +63,7 @@ const getStatusClass = (isDeleted: boolean) =>
             <td class="px-6 py-4 text-sm text-gray-700">{{ airplane.seatCapacity }}</td>
             <td class="px-6 py-4 text-sm text-gray-700">{{ airplane.manufactureYear }}</td>
             
-            <!-- ✅ Status pakai isDeleted -->
+            <!-- Status pakai isDeleted -->
             <td>
             <span
                 class="px-3 py-1 rounded-full text-sm font-semibold"
@@ -90,7 +90,6 @@ const getStatusClass = (isDeleted: boolean) =>
                   </svg>
                 </button>
 
-                <!-- ✅ Ganti logika tombol aktif/nonaktif -->
                 <button
                   v-if="!airplane.isDeleted"
                   @click="emit('deactivate', airplane.id)"

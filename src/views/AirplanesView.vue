@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { onMounted, watch, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAirplaneStore } from '@/stores/airplane.store';
 import { useAirlineStore } from '@/stores/airline.store';
@@ -8,10 +8,16 @@ import VInput from '@/components/common/VInput.vue';
 import VSelect from '@/components/common/VSelect.vue';
 import VTable from '@/components/airplane/VTable.vue';
 import VEmptyState from '@/components/airplane/VEmptyState.vue';
+import VConfirmDialog from '@/components/airplane/VConfirmDialog.vue';
+
 
 const router = useRouter();
 const airplaneStore = useAirplaneStore();
 const airlineStore = useAirlineStore();
+const showDeactivateConfirm = ref(false);
+const showActivateConfirm = ref(false);
+const selectedId = ref<string | null>(null);
+
 
 onMounted(() => {
   airplaneStore.fetchAirplanes();
@@ -33,21 +39,40 @@ const handleEdit = (id: string) => {
   router.push(`/airplanes/${id}/edit`);
 };
 
-const handleDeactivate = async (id: string) => {
-  if (confirm('Are you sure you want to deactivate this airplane?')) {
-    await airplaneStore.deactivateAirplane(id);
+const openDeactivateConfirm = (id: string) => {
+  selectedId.value = id;
+  showDeactivateConfirm.value = true;
+};
+
+const openActivateConfirm = (id: string) => {
+  selectedId.value = id;
+  showActivateConfirm.value = true;
+};
+
+const closeConfirm = () => {
+  showDeactivateConfirm.value = false;
+  showActivateConfirm.value = false;
+  selectedId.value = null;
+};
+
+const confirmDeactivate = async () => {
+  if (selectedId.value) {
+    await airplaneStore.deactivateAirplane(selectedId.value);
+    closeConfirm();
   }
 };
 
-const handleActivate = async (id: string) => {
-  if (confirm('Are you sure you want to activate this airplane?')) {
-    await airplaneStore.activateAirplaneById(id);
+const confirmActivate = async () => {
+  if (selectedId.value) {
+    await airplaneStore.activateAirplaneById(selectedId.value);
+    closeConfirm();
   }
 };
 
 const handleRegister = () => {
-  router.push('/airplanes/register');
+  router.push('/airplanes/create');
 };
+
 </script>
 
 <template>
@@ -166,8 +191,8 @@ const handleRegister = () => {
           v-if="airplaneStore.filteredAirplanes.length > 0"
           :airplanes="airplaneStore.filteredAirplanes"
           @edit="handleEdit"
-          @deactivate="handleDeactivate"
-          @activate="handleActivate"
+          @deactivate="openDeactivateConfirm"
+          @activate="openActivateConfirm"
         />
         
         <VEmptyState
@@ -195,5 +220,28 @@ const handleRegister = () => {
         </div>
       </section>
     </div>
+
+    <!-- Popup deactivate -->
+    <VConfirmDialog
+      v-if="showDeactivateConfirm"
+      title="Deactivate Airplane"
+      message="Are you sure you want to deactivate this airplane?"
+      confirm-text="Yes, Deactivate"
+      cancel-text="Cancel"
+      @confirm="confirmDeactivate"
+      @cancel="closeConfirm"
+    />
+
+    <!-- Popup activate -->
+    <VConfirmDialog
+      v-if="showActivateConfirm"
+      title="Activate Airplane"
+      message="Are you sure you want to activate this airplane?"
+      confirm-text="Yes, Activate"
+      cancel-text="Cancel"
+      @confirm="confirmActivate"
+      @cancel="closeConfirm"
+    />
+
   </div>
 </template>

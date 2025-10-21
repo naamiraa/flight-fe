@@ -24,3 +24,10 @@ export interface AirplaneFilters {
   model: string;
   manufactureYear: string;
 }
+
+export interface AirplaneCreateRequest {
+  airlineId: string;
+  model: string;
+  seatCapacity: number;
+  manufactureYear: number;
+}

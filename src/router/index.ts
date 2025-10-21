@@ -1,37 +1,12 @@
-// import { createRouter, createWebHistory } from 'vue-router'
-// import HomeView from '../views/HomeView.vue'
-
-// const router = createRouter({
-//   history: createWebHistory(import.meta.env.BASE_URL),
-//   routes: [
-//     {
-//       path: '/',
-//       name: 'home',
-//       component: HomeView,
-//     },
-//     {
-//       path: '/about',
-//       name: 'about',
-//       // route level code-splitting
-//       // this generates a separate chunk (About.[hash].js) for this route
-//       // which is lazy-loaded when the route is visited.
-//       component: () => import('../views/AboutView.vue'),
-//     },
-//   ],
-// })
-
-// export default router
-
-
 import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '../views/HomeView.vue';
 import AirplaneListView from '../views/AirplanesView.vue';
-import AirplaneCreateView from '../views/HomeView.vue';
+import AirplaneRegisterView from '../views/AirplaneRegisterView.vue';
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/airplanes', name: 'airplanes', component: AirplaneListView },
-  { path: '/airplanes/create', name: 'create-airplane', component: AirplaneCreateView },
+  { path: '/airplanes/create', name: 'create-airplane', component: AirplaneRegisterView },
 ];
 
 const router = createRouter({

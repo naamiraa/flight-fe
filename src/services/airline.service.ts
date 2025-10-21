@@ -7,7 +7,7 @@ export const AirlineService = {
   async getAllAirlines(): Promise<Airline[]> {
     try {
       const response = await axios.get(`${API_BASE_URL}/airlines/all`);
-      return response.data.data; // sesuai BaseResponseDTO
+      return response.data.data; 
     } catch (error) {
       console.error('❌ Failed to fetch airlines:', error);
       return [];

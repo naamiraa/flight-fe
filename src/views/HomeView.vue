@@ -140,8 +140,9 @@ const handleRefresh = () => {
                 title="Register Airplane"
                 description="Add new aircraft to fleet"
                 icon="➕"
-                to="/airplanes/register"
+                to="/airplanes/create"
               />
+
               
               <VActionCard
                 title="Manage Flights"
