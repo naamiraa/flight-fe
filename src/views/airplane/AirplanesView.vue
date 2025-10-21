@@ -73,6 +73,11 @@ const handleRegister = () => {
   router.push('/airplanes/create');
 };
 
+const handleDetail = (id: string) => {
+  router.push(`/airplanes/${id}`); 
+};
+
+
 </script>
 
 <template>
@@ -136,7 +141,6 @@ const handleRegister = () => {
             v-model="airplaneStore.filters.status"
             :options="['Active', 'Inactive']"
             placeholder="All Status"
-            icon="📊"
             @change="console.log('status changed:', airplaneStore.filters.status)"
             />
             
@@ -144,7 +148,6 @@ const handleRegister = () => {
               v-model="airplaneStore.filters.airline"
               :options="airlineStore.airlines.map(a => ({ value: a.id, label: a.name }))"
               placeholder="All Airlines"
-              icon="🏢"
             />
 
             
@@ -152,14 +155,12 @@ const handleRegister = () => {
               v-model="airplaneStore.filters.model"
               :options="airplaneStore.uniqueModels"
               placeholder="All Models"
-              icon="✈️"
             />
             
             <VSelect
               v-model="airplaneStore.filters.manufactureYear"
               :options="airplaneStore.uniqueYears"
               placeholder="All Years"
-              icon="📅"
             />
           </div>
         </div>
@@ -191,6 +192,7 @@ const handleRegister = () => {
           v-if="airplaneStore.filteredAirplanes.length > 0"
           :airplanes="airplaneStore.filteredAirplanes"
           @edit="handleEdit"
+          @detail="handleDetail"
           @deactivate="openDeactivateConfirm"
           @activate="openActivateConfirm"
         />

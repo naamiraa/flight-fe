@@ -47,3 +47,23 @@ export const AirplaneService = {
     }
   },
 };
+
+export const getAirplaneById = async (id: string) => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/airplanes/${id}`);
+    return response.data.data;
+  } catch (error) {
+    console.error('❌ Failed to fetch airplane by ID:', error);
+    return null;
+  }
+};
+
+
+export const updateAirplane = async (id: string, payload: any): Promise<void> => {
+  try {
+    await axios.put(`${API_BASE_URL}/airplanes/${id}/update`, payload);
+  } catch (error) {
+    console.error('❌ Failed to update airplane:', error);
+    throw error;
+  }
+};
