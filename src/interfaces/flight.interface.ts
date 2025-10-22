@@ -56,3 +56,32 @@ export interface TripMode {
   departureFlight?: Flight | null;
   returnFlight?: Flight | null;
 }
+
+
+export interface FlightCreateRequest {
+  airlineId: string;
+  airplaneId: string;
+  originAirportCode: string;
+  destinationAirportCode: string;
+  departureTime: string;
+  arrivalTime: string;
+  terminal: string;
+  gate: string;
+  baggageAllowance: number;
+  facilities: string;
+  classes: ClassFlightCreate[];
+}
+
+export interface ClassFlightCreate {
+  classType: string;
+  seatCapacity: number;
+  price: number;
+}
+
+export interface Airport {
+  iata: string | null;
+  fs: string;
+  name: string;
+  city: string;
+  countryName: string;
+}

@@ -133,28 +133,56 @@ export const useFlightStore = defineStore('flight', () => {
   };
 
 
+  // // pilih departure flight
+  // const selectDepartureFlight = async (flight: Flight) => {
+  //   tripMode.value.departureFlight = flight;
+
+  //   if (tripMode.value.type === 'round-trip') {
+  //     const tempParams = {
+  //       origin: flight.destinationAirportCode,
+  //       destination: flight.originAirportCode,
+  //     };
+
+  //     await fetchFlights(true, tempParams);
+
+  //     if (returnFlights.value.length > 0) {
+  //       currentView.value = 'return';
+  //       toast.success('Departure selected! Now select your return flight.');
+  //     } else {
+  //       toast.info('No matching return flights found.');
+  //     }
+  //   } else {
+  //     toast.success('Flight selected!');
+  //   }
+  // };
+
   // pilih departure flight
-  const selectDepartureFlight = async (flight: Flight) => {
-    tripMode.value.departureFlight = flight;
+const selectDepartureFlight = async (flight: Flight) => {
+  tripMode.value.departureFlight = flight;
 
-    if (tripMode.value.type === 'round-trip') {
-      const tempParams = {
-        origin: flight.destinationAirportCode,
-        destination: flight.originAirportCode,
-      };
+  if (tripMode.value.type === 'round-trip') {
+    const tempParams = {
+      origin: flight.destinationAirportCode,
+      destination: flight.originAirportCode,
+    };
 
-      await fetchFlights(true, tempParams);
+    await fetchFlights(true, tempParams);
 
-      if (returnFlights.value.length > 0) {
-        currentView.value = 'return';
-        toast.success('Departure selected! Now select your return flight.');
-      } else {
-        toast.info('No matching return flights found.');
-      }
+    if (returnFlights.value.length > 0) {
+      currentView.value = 'return';
+      toast.success('Departure selected! Now select your return flight.');
     } else {
-      toast.success('Flight selected!');
+      // kalau gak ada return flight yang cocok, reset pilihan
+      tripMode.value.departureFlight = null;
+      toast.error(
+        'No available return flights for this route. Please select another departure flight.'
+      );
     }
-  };
+  } else {
+    toast.success('Flight selected!');
+  }
+};
+
 
 
   // pilih return flight

@@ -148,7 +148,7 @@ const handleRefresh = () => {
                 title="Manage Flights"
                 description="Flight management and scheduling"
                 icon="🛫"
-                to="/flights"
+                to="/flight/all"
               />
               
               <VActionCard

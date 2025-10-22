@@ -18,7 +18,7 @@ onMounted(() => {
 });
 
 const handleCreateFlight = () => {
-  router.push('/flights/create');
+  router.push('/flight/create');
 };
 
 const handleDetail = (id: string) => {

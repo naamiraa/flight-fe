@@ -1,6 +1,6 @@
 // src/services/flight.service.ts
 import axios from 'axios';
-import type { FlightResponse } from '@/interfaces/flight.interface';
+import type { Airport, FlightCreateRequest, FlightResponse } from '@/interfaces/flight.interface';
 
 const API_BASE_URL = 'http://localhost:8080/api';
 
@@ -18,5 +18,17 @@ export const getAllFlights = async (params?: {
 
 export const getFlightById = async (id: string): Promise<FlightResponse> => {
   const response = await axios.get(`${API_BASE_URL}/flights/${id}`);
+  return response.data;
+};
+
+
+export const createFlight = async (data: FlightCreateRequest): Promise<any> => {
+  const response = await axios.post(`${API_BASE_URL}/flights/create`, data);
+  return response.data;
+};
+
+// Mock airports - in real app, call external API
+export const getAirports = async (): Promise<Airport[]> => {
+  const response = await axios.get(`${API_BASE_URL}/airports`);
   return response.data;
 };

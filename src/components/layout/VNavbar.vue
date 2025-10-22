@@ -7,7 +7,7 @@ const route = useRoute();
 const navItems = [
   { name: 'Home', path: '/'},
   { name: 'Airplanes', path: '/airplanes'},
-  { name: 'Flights', path: '/flights' },
+  { name: 'Flights', path: '/flight/all' },
   { name: 'Flight Bookings', path: '/bookings' }
 ];
 
