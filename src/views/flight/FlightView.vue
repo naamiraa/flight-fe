@@ -1,4 +1,3 @@
-<!-- src/views/Flights.vue -->
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,11 +21,11 @@ const handleCreateFlight = () => {
 };
 
 const handleDetail = (id: string) => {
-  router.push(`/flights/${id}`);
+  router.push(`/flight/${id}`);
 };
 
 const handleUpdate = (id: string) => {
-  router.push(`/flights/${id}/edit`);
+  router.push(`/flight/${id}/edit`);
 };
 
 const handleCancel = async (id: string) => {
@@ -276,13 +275,13 @@ const isFlightSelected = (flightId: string) => {
 
 <!-- Flight List -->
 <section>
-  <!--loading -->
-<VEmptyState
-  v-if="flightStore.loadingDeparture"
-  title="Loading Flights..."
-  description="Please wait while we fetch the latest flight data."
-  icon="⏳"
-/>
+    <!--loading -->
+  <VEmptyState
+    v-if="flightStore.loadingDeparture"
+    title="Loading Flights..."
+    description="Please wait while we fetch the latest flight data."
+    icon="⏳"
+  />
 
 
   <!-- error -->
