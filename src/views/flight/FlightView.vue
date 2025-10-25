@@ -273,54 +273,54 @@ const isFlightSelected = (flightId: string) => {
         </div>
       </section>
 
-<!-- Flight List -->
-<section>
-    <!--loading -->
-  <VEmptyState
-    v-if="flightStore.loadingDeparture"
-    title="Loading Flights..."
-    description="Please wait while we fetch the latest flight data."
-    icon="⏳"
-  />
+      <!-- Flight List -->
+      <section>
+          <!--loading -->
+        <VEmptyState
+          v-if="flightStore.loadingDeparture"
+          title="Loading Flights..."
+          description="Please wait while we fetch the latest flight data."
+          icon="⏳"
+        />
 
 
-  <!-- error -->
-  <VEmptyState
-    v-else-if="flightStore.error"
-    title="Failed to Load Flights"
-    :description="flightStore.error"
-    icon="⚠️"
-  />
+        <!-- error -->
+        <VEmptyState
+          v-else-if="flightStore.error"
+          title="Failed to Load Flights"
+          :description="flightStore.error"
+          icon="⚠️"
+        />
 
-  <template v-else>
-    <h2 class="text-2xl font-bold text-gray-800 mb-3">
-      {{ flightStore.currentViewLabel }}
-    </h2>
+        <template v-else>
+          <h2 class="text-2xl font-bold text-gray-800 mb-3">
+            {{ flightStore.currentViewLabel }}
+          </h2>
 
-    <div v-if="flightStore.filteredFlights.length > 0" class="space-y-4">
-      <VFlightCard
-        v-for="flight in flightStore.filteredFlights"
-        :key="flight.id"
-        :flight="flight"
-        :selectable="flightStore.tripMode.type === 'round-trip'"
-        :selected="isFlightSelected(flight.id)"
-        @detail="handleDetail"
-        @update="handleUpdate"
-        @cancel="handleCancel"
-        @book="handleBook"
-        @select="handleSelectFlight"
-      />
-    </div>
+          <div v-if="flightStore.filteredFlights.length > 0" class="space-y-4">
+            <VFlightCard
+              v-for="flight in flightStore.filteredFlights"
+              :key="flight.id"
+              :flight="flight"
+              :selectable="flightStore.tripMode.type === 'round-trip'"
+              :selected="isFlightSelected(flight.id)"
+              @detail="handleDetail"
+              @update="handleUpdate"
+              @cancel="handleCancel"
+              @book="handleBook"
+              @select="handleSelectFlight"
+            />
+          </div>
 
-    <!-- Kl ada data -->
-    <VEmptyState
-      v-else
-      title="No Flights Found"
-      description="We couldn't find any flights matching your criteria. Try adjusting your filters or create a new flight."
-      icon="✈️"
-    />
-  </template>
-</section>
+          <!-- Kl ada data -->
+          <VEmptyState
+            v-else
+            title="No Flights Found"
+            description="We couldn't find any flights matching your criteria. Try adjusting your filters or create a new flight."
+            icon="✈️"
+          />
+        </template>
+      </section>
 
     </div>
   </div>

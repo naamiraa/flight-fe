@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { getAirplaneById } from '@/services/airplane.service';
+import { useAirplaneStore } from '@/stores/airplane.store';
+import { storeToRefs } from 'pinia';
 
 const route = useRoute();
-const airplane = ref<any>(null);
+const airplaneStore = useAirplaneStore(); 
+const { currentAirplane: airplane, loading } = storeToRefs(airplaneStore);
+
 
 onMounted(async () => {
   const id = route.params.id as string;
-  airplane.value = await getAirplaneById(id);
+  await airplaneStore.getAirplaneById(id);
 });
 </script>
 
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-sky-50 p-8">
     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
-      <!-- Header -->
       <div class="flex items-center justify-between mb-6">
         <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-2">
           ✈️ Airplane Details
@@ -28,14 +30,12 @@ onMounted(async () => {
         </router-link>
       </div>
 
-      <!-- Loading -->
-      <div v-if="!airplane" class="text-center py-16 text-gray-500">
+      <div v-if="loading" class="text-center py-16 text-gray-500">
         <div class="text-6xl mb-4 animate-bounce">🌀</div>
         <p class="text-lg font-medium">Loading airplane data...</p>
       </div>
 
-      <!-- Airplane Details -->
-      <div v-else class="space-y-6">
+      <div v-else-if="airplane" class="space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
           <div>
             <p class="text-gray-500 text-sm uppercase font-semibold">Airplane ID</p>

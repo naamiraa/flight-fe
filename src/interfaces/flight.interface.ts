@@ -1,3 +1,6 @@
+import type { ClassFlight, ClassFlightCreate, ClassFlightDetail } from "./classflight.interface";
+import type { Seat } from "./seat.interface";
+
 // src/interfaces/flight.interface.ts
 export interface Flight {
   id: string;
@@ -27,13 +30,15 @@ export interface Flight {
   classes: ClassFlight[];
 }
 
-export interface ClassFlight {
-  id: number;
-  classType: string;
-  seatCapacity: number;
-  availableSeats: number;
-  price: number;
+
+export interface FlightDetail extends Flight {
+  airplaneSeatCapacity: number;
+  airplaneManufactureYear: number;
+  classes: ClassFlightDetail[];
 }
+
+
+
 
 export interface FlightResponse {
   status: number;
@@ -72,16 +77,5 @@ export interface FlightCreateRequest {
   classes: ClassFlightCreate[];
 }
 
-export interface ClassFlightCreate {
-  classType: string;
-  seatCapacity: number;
-  price: number;
-}
 
-export interface Airport {
-  iata: string | null;
-  fs: string;
-  name: string;
-  city: string;
-  countryName: string;
-}
+

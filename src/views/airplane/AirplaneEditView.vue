@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { getAirplaneById, updateAirplane } from '@/services/airplane.service';
 import { useAirlineStore } from '@/stores/airline.store';
+import { useAirplaneStore } from '@/stores/airplane.store';
+import { storeToRefs } from 'pinia';
+
 import VButton from '@/components/common/VButton.vue';
 import VInput from '@/components/common/VInput.vue';
 import VSelect from '@/components/common/VSelect.vue';
@@ -11,48 +13,37 @@ import { toast } from 'vue-sonner';
 const route = useRoute();
 const router = useRouter();
 const airlineStore = useAirlineStore();
+const airplaneStore = useAirplaneStore(); 
 
-const airplane = ref<any>(null);
-const loading = ref(true);
-const saving = ref(false);
+const { loading, currentAirplane } = storeToRefs(airplaneStore);
+const airplane = ref<any>(null); 
 
 onMounted(async () => {
   const id = route.params.id as string;
-  await airlineStore.fetchAirlines();
+  await airlineStore.fetchAirlines(); 
 
-  try {
-    const data = await getAirplaneById(id);
-    if (data) {
-      airplane.value = { ...data };
-    }
-  } catch (err) {
-    toast.error('Failed to load airplane data');
-  } finally {
-    loading.value = false;
+  await airplaneStore.getAirplaneById(id);
+
+  if (currentAirplane.value) {
+    airplane.value = { ...currentAirplane.value };
   }
 });
 
 
 const handleSave = async () => {
   if (!airplane.value) return;
-  saving.value = true;
 
-  try {
-    await updateAirplane(route.params.id as string, {
-      airlineId: airplane.value.airlineId,
-      model: airplane.value.model,
-      seatCapacity: airplane.value.seatCapacity,
-      manufactureYear: airplane.value.manufactureYear,
-    });
+  const success = await airplaneStore.updateAirplane(route.params.id as string, {
+    airlineId: airplane.value.airlineId,
+    model: airplane.value.model,
+    seatCapacity: airplane.value.seatCapacity,
+    manufactureYear: airplane.value.manufactureYear,
+  });
 
-    toast.success('Airplane updated successfully!');
+  if (success) {
     router.push('/airplanes');
-  } catch (err) {
-    console.error(err);
-    toast.error('Failed to update airplane.');
-  } finally {
-    saving.value = false;
   }
+
 };
 </script>
 
@@ -61,12 +52,11 @@ const handleSave = async () => {
     <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md border border-gray-100 p-8">
       <h1 class="text-3xl font-bold text-gray-900 mb-6">✈️ Edit Airplane</h1>
 
-      <div v-if="loading" class="text-center text-gray-500 py-10">
+      <div v-if="loading && !airplane" class="text-center text-gray-500 py-10">
         Loading airplane data...
       </div>
 
-      <form v-else @submit.prevent="handleSave" class="space-y-5">
-        <!-- Airline -->
+      <form v-else-if="airplane" @submit.prevent="handleSave" class="space-y-5">
         <div>
           <label class="text-gray-700 font-medium mb-1 block">Airline</label>
           <VSelect
@@ -76,13 +66,11 @@ const handleSave = async () => {
           />
         </div>
 
-        <!-- Model -->
         <div>
           <label class="text-gray-700 font-medium mb-1 block">Model</label>
           <VInput v-model="airplane.model" placeholder="Boeing 737" />
         </div>
 
-        <!-- Seat Capacity -->
         <div>
           <label class="text-gray-700 font-medium mb-1 block">Seat Capacity</label>
           <VInput
@@ -92,7 +80,6 @@ const handleSave = async () => {
           />
         </div>
 
-        <!-- Manufacture Year -->
         <div>
           <label class="text-gray-700 font-medium mb-1 block">Manufacture Year</label>
           <VInput
@@ -102,7 +89,6 @@ const handleSave = async () => {
           />
         </div>
 
-        <!-- Buttons -->
         <div class="flex justify-end gap-3 pt-6">
           <VButton
             variant="secondary"
@@ -113,10 +99,10 @@ const handleSave = async () => {
 
           <VButton
             variant="primary"
-            :disabled="saving"
+            :disabled="loading" 
             type="submit"
           >
-            {{ saving ? 'Saving...' : 'Save Changes' }}
+            {{ loading ? 'Saving...' : 'Save Changes' }}
           </VButton>
         </div>
       </form>

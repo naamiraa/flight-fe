@@ -18,14 +18,12 @@ const emit = defineEmits<{
   <div
     class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
   >
-    <!-- Overlay transparan (klik untuk cancel) -->
     <div
       class="absolute inset-0 backdrop-blur-md bg-white/20 transition"
       @click="emit('cancel')"
     ></div>
 
 
-    <!-- Modal box -->
     <div
       class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 z-10 text-center border border-gray-200"
     >

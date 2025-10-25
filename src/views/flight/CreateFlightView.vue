@@ -1,4 +1,3 @@
-// src/views/CreateFlightView.vue
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -8,20 +7,23 @@ import VSelect from '@/components/common/VSelect.vue';
 import VFormGroup from '@/components/common/VFormGroup.vue';
 import VDateTimePicker from '@/components/common/VDateTimePicker.vue';
 import VClassConfigCard from '@/components/flight/VClassConfigCard.vue';
-import { createFlight, getAirports } from '@/services/flight.service';
-import { AirlineService } from '@/services/airline.service';
-import { getAllAirplanes } from '@/services/airplane.service';
-import type { FlightCreateRequest, ClassFlightCreate, Airport } from '@/interfaces/flight.interface';
-import type { Airplane } from '@/interfaces/airplane.interface';
-import type { Airline } from '@/interfaces/airline.interface';
 import { toast } from 'vue-sonner';
+import { useAirlineStore } from '@/stores/airline.store';
+import { useAirplaneStore } from '@/stores/airplane.store';
+import { useFlightStore } from '@/stores/flight.store';
+import { storeToRefs } from 'pinia';
+
+import type { FlightCreateRequest } from '@/interfaces/flight.interface';
 
 const router = useRouter();
+const airlineStore = useAirlineStore();
+const airplaneStore = useAirplaneStore();
+const flightStore = useFlightStore();
 
-const airlines = ref<Airline[]>([]);
-const airplanes = ref<Airplane[]>([]);
-const airports = ref<Airport[]>([]);
-const loading = ref(false);
+const { airlines } = storeToRefs(airlineStore);
+const { airplanes: allAirplanes } = storeToRefs(airplaneStore); 
+const { airports, loading } = storeToRefs(flightStore); 
+
 
 const formData = reactive<FlightCreateRequest>({
   airlineId: '',
@@ -39,8 +41,12 @@ const formData = reactive<FlightCreateRequest>({
   ]
 });
 
+const activeAirplanes = computed(() => {
+  return allAirplanes.value.filter(a => !a.isDeleted);
+});
+
 const selectedAirplane = computed(() => {
-  return airplanes.value.find(a => a.id === formData.airplaneId);
+  return activeAirplanes.value.find(a => a.id === formData.airplaneId);
 });
 
 const totalCapacity = computed(() => {
@@ -52,23 +58,14 @@ const airplaneLimit = computed(() => {
 });
 
 const isCapacityExceeded = computed(() => {
+  if (airplaneLimit.value === 0) return false; 
   return totalCapacity.value > airplaneLimit.value;
 });
 
 onMounted(async () => {
-  try {
-    const [airlinesRes, airplanesRes, airportsRes] = await Promise.all([
-      AirlineService.getAllAirlines(),
-      getAllAirplanes(),
-      getAirports()
-    ]);
-    
-    airlines.value = airlinesRes;
-    airplanes.value = airplanesRes.filter((a: Airplane) => !a.isDeleted);
-    airports.value = airportsRes;
-  } catch (err: any) {
-    toast.error('Failed to load form data');
-  }
+  airlineStore.fetchAirlines();
+  airplaneStore.fetchAirplanes();
+  flightStore.fetchAirports();
 });
 
 const addClass = () => {
@@ -85,87 +82,17 @@ const deleteClass = (index: number) => {
   }
 };
 
-const validateForm = (): boolean => {
-  if (!formData.airlineId) {
-    toast.error('Please select an airline');
-    return false;
-  }
-  
-  if (!formData.airplaneId) {
-    toast.error('Please select an airplane');
-    return false;
-  }
-  
-  if (!formData.originAirportCode) {
-    toast.error('Please select origin airport');
-    return false;
-  }
-  
-  if (!formData.destinationAirportCode) {
-    toast.error('Please select destination airport');
-    return false;
-  }
-  
-  if (formData.originAirportCode === formData.destinationAirportCode) {
-    toast.error('Origin and destination must be different');
-    return false;
-  }
-  
-  if (!formData.departureTime) {
-    toast.error('Please select departure time');
-    return false;
-  }
-  
-  if (!formData.arrivalTime) {
-    toast.error('Please select arrival time');
-    return false;
-  }
-  
-  if (new Date(formData.departureTime) >= new Date(formData.arrivalTime)) {
-    toast.error('Arrival time must be after departure time');
-    return false;
-  }
-  
-  if (formData.classes.length === 0) {
-    toast.error('Please add at least one class');
-    return false;
-  }
-  
-  for (const cls of formData.classes) {
-    if (!cls.classType) {
-      toast.error('Please select class type for all classes');
-      return false;
-    }
-    if (cls.seatCapacity <= 0) {
-      toast.error('Seat capacity must be greater than 0');
-      return false;
-    }
-    if (cls.price <= 0) {
-      toast.error('Price must be greater than 0');
-      return false;
-    }
-  }
-  
-  if (isCapacityExceeded.value) {
-    toast.error('Total capacity exceeds airplane limit');
-    return false;
-  }
-  
-  return true;
-};
 
 const handleSubmit = async () => {
-  if (!validateForm()) return;
-  
-  loading.value = true;
-  try {
-    await createFlight(formData);
-    toast.success('Flight created successfully!');
+  if (isCapacityExceeded.value) {
+    toast.error('Total capacity exceeds airplane limit');
+    return;
+  }
+
+  const success = await flightStore.createFlight(formData);
+
+  if (success) {
     router.push('/flight/all');
-  } catch (err: any) {
-    toast.error(err.response?.data?.message || 'Failed to create flight');
-  } finally {
-    loading.value = false;
   }
 };
 
@@ -220,7 +147,7 @@ const handleCancel = () => {
             >
               <VSelect
                 v-model="formData.airlineId"
-                :options="airlines.map(a => a.id)"
+                :options="airlines.map(a => ({ label: a.name, value: a.id }))"
                 placeholder="Select airline"
                 icon="🏢"
               />
@@ -233,7 +160,7 @@ const handleCancel = () => {
             >
               <VSelect
                 v-model="formData.airplaneId"
-                :options="airplanes.map(a => a.id)"
+                :options="activeAirplanes.map(a => ({ label: `${a.model} (${a.id})`, value: a.id }))"
                 placeholder="Select airplane"
                 icon="✈️"
               />
@@ -303,9 +230,9 @@ const handleCancel = () => {
               <VSelect
                 v-model="formData.originAirportCode"
                 :options="airports.map(a => ({
-  label: `${a.name} (${a.iata || a.fs})`,
-  value: a.iata || a.fs
-}))"
+                  label: `${a.name} (${a.iata || a.fs})`,
+                  value: a.iata || a.fs
+                }))"
 
                 placeholder="Select origin airport"
                 icon="🛫"
@@ -318,14 +245,14 @@ const handleCancel = () => {
               description="Arrival airport"
             >
               <VSelect
-  v-model="formData.destinationAirportCode"
-:options="airports.map(a => ({
-  label: `${a.name} (${a.iata || a.fs})`,
-  value: a.iata || a.fs
-}))"
-  placeholder="Select destination airport"
-  icon="🛬"
-/>
+                v-model="formData.destinationAirportCode"
+              :options="airports.map(a => ({
+                label: `${a.name} (${a.iata || a.fs})`,
+                value: a.iata || a.fs
+              }))"
+                placeholder="Select destination airport"
+                icon="🛬"
+              />
             </VFormGroup>
 
             <VFormGroup

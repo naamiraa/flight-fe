@@ -1,9 +1,11 @@
-// src/stores/home.store.ts
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { getDashboardData } from "@/services/home.service";
 import type { HomeResponse } from "@/interfaces/home.interface";
 import { toast } from "vue-sonner";
+import axios from "axios";
+import type { CommonResponseInterface } from "@/interfaces/common.response.interface";
+
+const BASE_URL = import.meta.env.VITE_API_URL;
 
 export const useHomeStore = defineStore("home", () => {
   const dashboard = ref<HomeResponse | null>(null);
@@ -14,11 +16,15 @@ export const useHomeStore = defineStore("home", () => {
     loading.value = true;
     error.value = null;
     try {
-      dashboard.value = await getDashboardData();
-    //   toast.success("Dashboard data loaded successfully!");
+      const response = await axios.get<CommonResponseInterface<HomeResponse>>(BASE_URL);
+      dashboard.value = response.data.data;
+
     } catch (err: any) {
-      error.value = err.message || "Failed to load dashboard data";
-      toast.error(error.value ?? "Failed to load dashboard data");
+      console.error("Error fetching dashboard:", err); 
+      const message = err.response?.data?.message || err.message || "Failed to load dashboard data";
+      error.value = message;
+      toast.error(message); 
+
     } finally {
       loading.value = false;
     }

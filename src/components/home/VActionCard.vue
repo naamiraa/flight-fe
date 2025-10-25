@@ -17,10 +17,8 @@ defineProps<Props>();
     :to="to"
     class="group relative bg-gradient-to-br from-white to-gray-50 rounded-xl border-2 border-gray-200 p-5 hover:border-blue-400 hover:shadow-md transition-all duration-300 cursor-pointer overflow-hidden"
   >
-    <!-- Hover Background Effect -->
     <div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-sky-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
     
-    <!-- Content -->
     <div class="relative flex items-center gap-4">
       <div class="flex-shrink-0 w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 group-hover:bg-blue-200 transition-all duration-300">
         {{ icon }}

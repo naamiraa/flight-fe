@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue'; 
 import { useRouter } from 'vue-router';
 import VButton from '@/components/common/VButton.vue';
 import VInput from '@/components/common/VInput.vue';
 import VSelect from '@/components/common/VSelect.vue';
 import VFormGroup from '@/components/common/VFormGroup.vue';
 import VSuccessModal from '@/components/airplane/VSuccessModal.vue';
-import { AirplaneService } from '@/services/airplane.service';
-import { AirlineService } from '@/services/airline.service';
+import { useAirplaneStore } from '@/stores/airplane.store';
+import { useAirlineStore } from '@/stores/airline.store'; 
+import { storeToRefs } from 'pinia';
+
 import type { Airline } from '@/interfaces/airline.interface';
 import type { Airplane } from '@/interfaces/airplane.interface';
 import { toast } from 'vue-sonner';
@@ -15,9 +17,12 @@ import type { AirplaneCreateRequest } from '@/interfaces/airplane.interface';
 
 
 const router = useRouter();
+const airplaneStore = useAirplaneStore();
+const airlineStore = useAirlineStore();
+const { loading, registeredAirplane } = storeToRefs(airplaneStore);
+const { airlines } = storeToRefs(airlineStore); 
 
-const airlines = ref<Airline[]>([]);
-const loading = ref(false);
+
 const showSuccessModal = ref(false);
 const createdAirplane = ref<Airplane | null>(null);
 
@@ -28,79 +33,16 @@ const formData = reactive<AirplaneCreateRequest>({
   manufactureYear: new Date().getFullYear()
 });
 
-const errors = reactive({
-  airlineId: '',
-  model: '',
-  seatCapacity: '',
-  manufactureYear: ''
-});
-
 onMounted(async () => {
-  try {
-    airlines.value = await AirlineService.getAllAirlines();
-  } catch (err: any) {
-    toast.error('Failed to load airlines');
-  }
+  await airlineStore.fetchAirlines();
 });
 
-const validateForm = (): boolean => {
-  let isValid = true;
-
-  // Reset errors
-  errors.airlineId = '';
-  errors.model = '';
-  errors.seatCapacity = '';
-  errors.manufactureYear = '';
-
-  if (!formData.airlineId) {
-    errors.airlineId = 'Airline is required';
-    isValid = false;
-  }
-
-  if (!formData.model || formData.model.length < 3) {
-    errors.model = 'Model must be at least 3 characters';
-    isValid = false;
-  }
-
-  if (!formData.seatCapacity || formData.seatCapacity < 1) {
-    errors.seatCapacity = 'Seat capacity must be greater than 0';
-    isValid = false;
-  }
-
-  if (formData.seatCapacity > 1000) {
-    errors.seatCapacity = 'Seat capacity must not exceed 1000';
-    isValid = false;
-  }
-
-  if (!formData.manufactureYear || formData.manufactureYear < 1900) {
-    errors.manufactureYear = 'Manufacture year must be 1900 or later';
-    isValid = false;
-  }
-
-  if (formData.manufactureYear > 2025) {
-    errors.manufactureYear = 'Manufacture year cannot exceed 2025';
-    isValid = false;
-  }
-
-  return isValid;
-};
 
 const handleSubmit = async () => {
-  if (!validateForm()) {
-    toast.error('Please fix the form errors');
-    return;
-  }
-
-  loading.value = true;
-  try {
-    const response = await AirplaneService.createAirplane(formData);
-    createdAirplane.value = response;
+  const success = await airplaneStore.registerAirplane(formData);
+  if (success) {
+    createdAirplane.value = registeredAirplane.value; 
     showSuccessModal.value = true;
-    toast.success('Airplane registered successfully!');
-  } catch (err: any) {
-    toast.error(err.response?.data?.message || 'Failed to register airplane');
-  } finally {
-    loading.value = false;
   }
 };
 
@@ -160,7 +102,6 @@ const handleRegisterAnother = () => {
             label="Airline"
             :required="true"
             description="Select the airline that owns this aircraft"
-            :error="errors.airlineId"
           >
             <VSelect
               v-model="formData.airlineId"
@@ -175,7 +116,6 @@ const handleRegisterAnother = () => {
             label="Aircraft Model"
             :required="true"
             description="Enter the full model name of the aircraft"
-            :error="errors.model"
           >
             <VInput
               v-model="formData.model"
@@ -189,7 +129,6 @@ const handleRegisterAnother = () => {
             label="Seat Capacity"
             :required="true"
             description="Total passenger seat capacity"
-            :error="errors.seatCapacity"
           >
             <VInput
               v-model.number="formData.seatCapacity"
@@ -204,7 +143,6 @@ const handleRegisterAnother = () => {
             label="Manufacture Year"
             :required="true"
             description="Year the aircraft was manufactured (1900–2025)"
-            :error="errors.manufactureYear"
           >
             <VInput
               v-model.number="formData.manufactureYear"

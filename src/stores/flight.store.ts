@@ -1,28 +1,25 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
-import { getAllFlights } from '@/services/flight.service';
-import type { Flight, FlightFilters, TripMode } from '@/interfaces/flight.interface';
+import type { Flight, FlightFilters, TripMode, FlightCreateRequest, FlightDetail } from '@/interfaces/flight.interface';
+import type { Airport } from '@/interfaces/airport.interface';
 import { toast } from 'vue-sonner';
+import axios from 'axios';
+import type { CommonResponseInterface } from '@/interfaces/common.response.interface'; 
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
 export const useFlightStore = defineStore('flight', () => {
   const departureFlights = ref<Flight[]>([]);
   const returnFlights = ref<Flight[]>([]);
-  const loading = ref(false);
-  const error = ref<string | null>(null);
-
   const loadingDeparture = ref(false);
   const loadingReturn = ref(false);
-
+  const error = ref<string | null>(null);
   const currentView = ref<'departure' | 'return'>('departure');
-
-  // mode trip
   const tripMode = ref<TripMode>({
     type: 'one-way',
     departureFlight: null,
     returnFlight: null
   });
-
-  // filter penerbangan
   const filters = ref<FlightFilters>({
     origin: '',
     destination: '',
@@ -31,6 +28,12 @@ export const useFlightStore = defineStore('flight', () => {
     search: '',
     showInactive: false
   });
+
+  const airports = ref<Airport[]>([]);
+  const currentFlight = ref<FlightDetail | null>(null); 
+  const loading = ref(false); 
+
+
 
   const flights = computed(() => {
     return currentView.value === 'departure'
@@ -49,10 +52,8 @@ export const useFlightStore = defineStore('flight', () => {
     }
   });
 
-  // Filtered flights
   const filteredFlights = computed(() => {
     let list = flights.value;
-
     if (filters.value.origin) {
       list = list.filter(flight =>
         flight.originAirportCode
@@ -60,7 +61,6 @@ export const useFlightStore = defineStore('flight', () => {
           .includes(filters.value.origin.toLowerCase())
       );
     }
-
     if (filters.value.destination) {
       list = list.filter(flight =>
         flight.destinationAirportCode
@@ -68,7 +68,6 @@ export const useFlightStore = defineStore('flight', () => {
           .includes(filters.value.destination.toLowerCase())
       );
     }
-
     if (filters.value.airline) {
       list = list.filter(flight =>
         flight.airlineName
@@ -76,11 +75,9 @@ export const useFlightStore = defineStore('flight', () => {
           .includes(filters.value.airline.toLowerCase())
       );
     }
-
     if (filters.value.status) {
       list = list.filter(flight => flight.status === filters.value.status);
     }
-
     if (filters.value.search) {
       list = list.filter(
         flight =>
@@ -90,15 +87,38 @@ export const useFlightStore = defineStore('flight', () => {
             .includes(filters.value.search.toLowerCase())
       );
     }
-
     if (!filters.value.showInactive) {
       list = list.filter(flight => !flight.isDeleted);
     }
-
     return list;
   });
 
-  // ambil data flights
+  const currentViewLabel = computed(() => {
+    if (tripMode.value.type === 'one-way') return 'Available Flights';
+    return currentView.value === 'departure'
+      ? 'Departure Flights'
+      : 'Return Flights';
+  });
+
+  const selectedSummary = computed(() => {
+    const dep = tripMode.value.departureFlight;
+    const ret = tripMode.value.returnFlight;
+
+    if (tripMode.value.type === 'one-way') {
+      return dep
+        ? `Departure: ${dep.originCity} → ${dep.destinationCity}`
+        : 'No flight selected yet.';
+    } else {
+      if (!dep && !ret) return 'No flights selected yet.';
+      if (dep && !ret)
+        return `Departure: ${dep.originCity} → ${dep.destinationCity}`;
+      if (dep && ret)
+        return `Departure: ${dep.originCity} → ${dep.destinationCity} | Return: ${ret.originCity} → ${ret.destinationCity}`;
+    }
+    return 'No flights selected yet.'; 
+  });
+
+
   const fetchFlights = async (isReturn = false, overrideParams: any = null) => {
     if (isReturn) loadingReturn.value = true;
     else loadingDeparture.value = true;
@@ -117,15 +137,17 @@ export const useFlightStore = defineStore('flight', () => {
           params.destination = filters.value.destination.split(' - ')[0];
       }
 
-      const response = await getAllFlights(params);
+      const response = await axios.get<CommonResponseInterface<Flight[]>>(`${API_BASE_URL}/flights/all`, { params });
 
       if (isReturn) {
-        returnFlights.value = response.data;
+        returnFlights.value = response.data.data;
       } else {
-        departureFlights.value = response.data;
+        departureFlights.value = response.data.data;
       }
     } catch (err: any) {
-      error.value = err.message || 'Failed to load flights';
+      const message = err.response?.data?.message || err.message || 'Failed to load flights';
+      error.value = message;
+      toast.error(message);
     } finally {
       if (isReturn) loadingReturn.value = false;
       else loadingDeparture.value = false;
@@ -133,65 +155,118 @@ export const useFlightStore = defineStore('flight', () => {
   };
 
 
-  // // pilih departure flight
-  // const selectDepartureFlight = async (flight: Flight) => {
-  //   tripMode.value.departureFlight = flight;
-
-  //   if (tripMode.value.type === 'round-trip') {
-  //     const tempParams = {
-  //       origin: flight.destinationAirportCode,
-  //       destination: flight.originAirportCode,
-  //     };
-
-  //     await fetchFlights(true, tempParams);
-
-  //     if (returnFlights.value.length > 0) {
-  //       currentView.value = 'return';
-  //       toast.success('Departure selected! Now select your return flight.');
-  //     } else {
-  //       toast.info('No matching return flights found.');
-  //     }
-  //   } else {
-  //     toast.success('Flight selected!');
-  //   }
-  // };
-
-  // pilih departure flight
-const selectDepartureFlight = async (flight: Flight) => {
-  tripMode.value.departureFlight = flight;
-
-  if (tripMode.value.type === 'round-trip') {
-    const tempParams = {
-      origin: flight.destinationAirportCode,
-      destination: flight.originAirportCode,
-    };
-
-    await fetchFlights(true, tempParams);
-
-    if (returnFlights.value.length > 0) {
-      currentView.value = 'return';
-      toast.success('Departure selected! Now select your return flight.');
-    } else {
-      // kalau gak ada return flight yang cocok, reset pilihan
-      tripMode.value.departureFlight = null;
-      toast.error(
-        'No available return flights for this route. Please select another departure flight.'
-      );
+  async function fetchAirports() {
+    loading.value = true;
+    error.value = null;
+    try {
+      const response = await axios.get<Airport[]>(`${API_BASE_URL}/airports`);
+      airports.value = response.data;
+    } catch (err: any) {
+      const message = err.response?.data?.message || err.message || 'Failed to fetch airports';
+      error.value = message;
+      toast.error(message);
+    } finally {
+      loading.value = false;
     }
-  } else {
-    toast.success('Flight selected!');
   }
-};
+
+
+  async function createFlight(payload: FlightCreateRequest): Promise<boolean> {
+    loading.value = true;
+    error.value = null;
+    try {
+      await axios.post(`${API_BASE_URL}/flights/create`, payload);
+      toast.success('Flight created successfully!');
+      return true;
+
+    } catch (err: any) {
+      console.error(err);
+      let message = 'Failed to create flight';
+      if (err.response && err.response.data && err.response.data.message) {
+        message = err.response.data.message;
+      } else if (err.message) {
+        message = err.message;
+      }
+      
+      error.value = message;
+      toast.error(message);
+      return false;
+    } finally {
+      loading.value = false;
+    }
+  }
+
+
+  async function fetchFlightById(id: string) {
+    loading.value = true;
+    error.value = null;
+    currentFlight.value = null;
+    try {
+      const response = await axios.get<CommonResponseInterface<FlightDetail>>(`${API_BASE_URL}/flights/${id}`); // <-- Ganti ke FlightDetail
+      currentFlight.value = response.data.data;
+    } catch (err: any) {
+      const message = err.response?.data?.message || err.message || 'Failed to fetch flight';
+      error.value = message;
+      toast.error(message);
+    } finally {
+      loading.value = false;
+    }
+  }
+
+
+  async function updateFlight(id: string, payload: FlightCreateRequest): Promise<boolean> {
+    loading.value = true;
+    error.value = null;
+    try {
+      await axios.put(`${API_BASE_URL}/flights/${id}/update`, payload);
+      toast.success('Flight updated successfully!');
+      return true;
+
+    } catch (err: any) {
+      console.error(err);
+      let message = 'Failed to update flight';
+      if (err.response && err.response.data && err.response.data.message) {
+        message = err.response.data.message;
+      } else if (err.message) {
+        message = err.message;
+      }
+      
+      error.value = message;
+      toast.error(message);
+      return false;
+    } finally {
+      loading.value = false;
+    }
+  }
 
 
 
-  // pilih return flight
-  const selectReturnFlight = (flight: Flight) => {
-    tripMode.value.returnFlight = flight;
-    // toast.success('Return flight selected!');
+  const selectDepartureFlight = async (flight: Flight) => {
+    tripMode.value.departureFlight = flight;
+    if (tripMode.value.type === 'round-trip') {
+      const tempParams = {
+        origin: flight.destinationAirportCode,
+        destination: flight.originAirportCode,
+      };
+      await fetchFlights(true, tempParams); 
+      if (returnFlights.value.length > 0) {
+        currentView.value = 'return';
+        toast.success('Departure selected! Now select your return flight.');
+      } else {
+        tripMode.value.departureFlight = null;
+        toast.error(
+          'No available return flights for this route. Please select another departure flight.'
+        );
+      }
+    } else {
+      toast.success('Flight selected!');
+    }
   };
 
-  //reset filter
+  const selectReturnFlight = (flight: Flight) => {
+    tripMode.value.returnFlight = flight;
+  };
+
   const resetFilters = () => {
     filters.value = {
       origin: '',
@@ -203,7 +278,6 @@ const selectDepartureFlight = async (flight: Flight) => {
     };
   };
 
-  // reset trip mode
   const resetTripMode = () => {
     tripMode.value = {
       type: 'one-way',
@@ -214,7 +288,6 @@ const selectDepartureFlight = async (flight: Flight) => {
     returnFlights.value = [];
   };
 
-  // ganti mode trip
   const switchTripMode = (mode: 'one-way' | 'round-trip') => {
     tripMode.value.type = mode;
     tripMode.value.departureFlight = null;
@@ -223,38 +296,14 @@ const selectDepartureFlight = async (flight: Flight) => {
     returnFlights.value = [];
   };
 
-  const currentViewLabel = computed(() => {
-    if (tripMode.value.type === 'one-way') return 'Available Flights';
-    return currentView.value === 'departure'
-      ? 'Departure Flights'
-      : 'Return Flights';
-  });
-
-  // ringkasan flight yg dipilih
-  const selectedSummary = computed(() => {
-    const dep = tripMode.value.departureFlight;
-    const ret = tripMode.value.returnFlight;
-
-    if (tripMode.value.type === 'one-way') {
-      return dep
-        ? `Departure: ${dep.originCity} → ${dep.destinationCity}`
-        : 'No flight selected yet.';
-    } else {
-      if (!dep && !ret) return 'No flights selected yet.';
-      if (dep && !ret)
-        return `Departure: ${dep.originCity} → ${dep.destinationCity}`;
-      if (dep && ret)
-        return `Departure: ${dep.originCity} → ${dep.destinationCity} | Return: ${ret.originCity} → ${ret.destinationCity}`;
-    }
-  });
-
   return {
-    // state
     departureFlights,
     returnFlights,
+    airports, 
+    currentFlight,
     flights,
     filteredFlights,
-    loading,
+    loading, 
     error,
     filters,
     tripMode,
@@ -264,11 +313,13 @@ const selectDepartureFlight = async (flight: Flight) => {
     loadingDeparture, 
     loadingReturn, 
 
-    // computed
     canProceedToBooking,
 
-    // actions
     fetchFlights,
+    fetchAirports, 
+    createFlight, 
+    fetchFlightById, 
+    updateFlight,
     selectDepartureFlight,
     selectReturnFlight,
     resetFilters,

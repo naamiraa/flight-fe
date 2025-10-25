@@ -25,7 +25,6 @@ const formatDate = (dateString: string) => {
   });
 };
 
-// helper buat status label & style
 const getStatusLabel = (isDeleted: boolean) => (isDeleted ? 'Inactive' : 'Active');
 const getStatusClass = (isDeleted: boolean) =>
   isDeleted

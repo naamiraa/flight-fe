@@ -1,12 +1,18 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
-import { getAllAirplanes, deleteAirplane, activateAirplane, AirplaneService } from '@/services/airplane.service';
 import type { Airplane, AirplaneFilters } from '@/interfaces/airplane.interface';
 import { toast } from 'vue-sonner';
+import axios from 'axios';
+import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+
+const API_BASE_URL = 'http://localhost:8080/api';
+
+const currentAirplane = ref<Airplane | null>(null);
 
 export const useAirplaneStore = defineStore('airplane', () => {
   const airplanes = ref<Airplane[]>([]);
   const registeredAirplane = ref<Airplane | null>(null);
+  const currentAirplane = ref<Airplane | null>(null);
   const loading = ref(false);
   const error = ref<string | null>(null);
 
@@ -69,6 +75,8 @@ export const useAirplaneStore = defineStore('airplane', () => {
     [...new Set(airplanes.value.map(a => a.manufactureYear))].sort((a, b) => b - a)
   );
 
+
+
   const fetchAirplanes = async () => {
     loading.value = true;
     error.value = null;
@@ -82,37 +90,51 @@ export const useAirplaneStore = defineStore('airplane', () => {
       if (filters.value.status === 'Active') params.isDeleted = false;
       else if (filters.value.status === 'Inactive') params.isDeleted = true;
 
-      const response = await getAllAirplanes(params);
-      airplanes.value = response; 
+      const response = await axios.get<CommonResponseInterface<Airplane[]>>(`${API_BASE_URL}/airplanes/all`, { params });
+      
+      airplanes.value = response.data.data;
+      
     } catch (err: any) {
-      const message = err.message || 'Failed to load airplanes';
+      const message = err.response?.data?.message || err.message || 'Failed to load airplanes';
       error.value = message;
       toast.error(message);
     }
     finally {
-          loading.value = false;
-        }
-      };
+      loading.value = false;
+    }
+  };
 
   const deactivateAirplane = async (id: string) => {
+    loading.value = true;
+    error.value = null;
     try {
-      await deleteAirplane(id);
+      await axios.post(`${API_BASE_URL}/airplanes/${id}/delete`);
+      
       toast.success('Airplane deactivated successfully!');
-      await fetchAirplanes();
+      await fetchAirplanes(); 
     } catch (err: any) {
-      toast.error(err.message || 'Failed to deactivate airplane');
-      throw err;
+      const message = err.response?.data?.message || err.message || 'Failed to deactivate airplane';
+      error.value = message;
+      toast.error(message);
+    } finally {
+      loading.value = false;
     }
   };
 
   const activateAirplaneById = async (id: string) => {
+    loading.value = true;
+    error.value = null;
     try {
-      await activateAirplane(id);
+      await axios.post(`${API_BASE_URL}/airplanes/${id}/activate`);
+      
       toast.success('Airplane activated successfully!');
-      await fetchAirplanes();
+      await fetchAirplanes(); 
     } catch (err: any) {
-      toast.error(err.message || 'Failed to activate airplane');
-      throw err;
+      const message = err.response?.data?.message || err.message || 'Failed to activate airplane';
+      error.value = message;
+      toast.error(message);
+    } finally {
+      loading.value = false;
     }
   };
 
@@ -125,17 +147,108 @@ export const useAirplaneStore = defineStore('airplane', () => {
     loading.value = true;
     error.value = null;
     try {
-      const data = await AirplaneService.createAirplane(payload);
-      registeredAirplane.value = data;
+      const response = await axios.post<CommonResponseInterface<Airplane>>(`${API_BASE_URL}/airplanes/create`, payload);
+      
+      registeredAirplane.value = response.data.data;
+      airplanes.value.push(response.data.data); 
+      
       toast.success('Airplane registered successfully!');
+      return true;
     } catch (err: any) {
+      console.error('--- ERROR ASLI DARI AXIOS ---');
       console.error(err);
-      error.value = 'Failed to register airplane';
-      toast.error(error.value);
+      if (err.response) {
+          console.error('--- DATA RESPONSE DARI BACKEND ---');
+          console.error(err.response.data);
+      }
+      
+      let message = 'Failed to register airplane';
+
+      if (err.response && err.response.data) {
+        if (err.response.data.errors && Array.isArray(err.response.data.errors) && err.response.data.errors.length > 0) {
+          message = err.response.data.errors[0].defaultMessage;
+        } else if (err.response.data.message) {
+          message = err.response.data.message;
+        } else if (err.response.data.error) {
+          message = err.response.data.error;
+        } else {
+          message = err.message;
+        }
+      } else {
+        message = err.message;
+      }
+
+      error.value = message;
+      toast.error(message);
+      return false; 
+      
     } finally {
       loading.value = false;
     }
   };
+
+
+  const getAirplaneById = async (id: string) => {
+    loading.value = true;
+    error.value = null;
+    currentAirplane.value = null; 
+    try {
+      const response = await axios.get<CommonResponseInterface<Airplane>>(`${API_BASE_URL}/airplanes/${id}`);
+      currentAirplane.value = response.data.data;
+    } catch (err: any) {
+      const message = err.response?.data?.message || err.message || 'Failed to fetch airplane by ID';
+      error.value = message;
+      toast.error(message);
+    } finally {
+      loading.value = false;
+    }
+  };
+
+const updateAirplane = async (id: string, payload: any): Promise<boolean> => {
+  loading.value = true;
+  error.value = null;
+
+  try {
+    await axios.put(`${API_BASE_URL}/airplanes/${id}/update`, payload);
+    toast.success('Airplane updated successfully!');
+
+    const index = airplanes.value.findIndex(a => a.id === id);
+    if (index !== -1 && airplanes.value[index]) {
+      airplanes.value[index] = {
+        ...airplanes.value[index],
+        ...payload,
+      };
+    }
+
+    return true;
+  }catch (err: any) {
+        let message = 'Failed to update airplane'; 
+        if (err.response && err.response.data) {
+          if (err.response.data.errors && Array.isArray(err.response.data.errors) && err.response.data.errors.length > 0) {
+            message = err.response.data.errors[0].defaultMessage;
+          } else if (err.response.data.message) {
+            message = err.response.data.message;
+          } else if (err.response.data.error) {
+            message = err.response.data.error;
+          } else {
+            message = err.message;
+          }
+        } else {
+          message = err.message;
+        }
+
+        error.value = message;
+        toast.error(message); 
+        return false; 
+        
+      } finally {
+        loading.value = false;
+      }
+};
+
+
+
+
 
   const resetFilters = () => {
     filters.value = {
@@ -147,10 +260,13 @@ export const useAirplaneStore = defineStore('airplane', () => {
     };
   };
 
+
   watch(filters, fetchAirplanes, { deep: true });
+
 
   return {
     airplanes,
+    currentAirplane,
     registeredAirplane,
     filteredAirplanes,
     uniqueAirlines,
@@ -164,5 +280,7 @@ export const useAirplaneStore = defineStore('airplane', () => {
     deactivateAirplane,
     activateAirplaneById,
     resetFilters,
+    getAirplaneById,
+    updateAirplane,
   };
 });

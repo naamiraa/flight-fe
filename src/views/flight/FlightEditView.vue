@@ -1,4 +1,3 @@
-// src/views/FlightUpdate.vue
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
@@ -7,17 +6,21 @@ import VInput from '@/components/common/VInput.vue';
 import VFormGroup from '@/components/common/VFormGroup.vue';
 import VDateTimePicker from '@/components/common/VDateTimePicker.vue';
 import VClassConfigCard from '@/components/flight/VClassConfigCard.vue';
-import { getFlightForUpdate, updateFlight } from '@/services/flight.service';
-import type { FlightCreateRequest, ClassFlightCreate } from '@/interfaces/flight.interface';
 import { toast } from 'vue-sonner';
+import { useFlightStore } from '@/stores/flight.store';
+import { storeToRefs } from 'pinia';
+
+import type { FlightCreateRequest, Flight, FlightDetail } from '@/interfaces/flight.interface';
 
 const router = useRouter();
 const route = useRoute();
 const flightId = route.params.id as string;
 
-const loading = ref(false);
+const flightStore = useFlightStore();
+
+const { loading, currentFlight: originalFlight } = storeToRefs(flightStore);
+
 const loadingData = ref(true);
-const originalFlight = ref<any>(null);
 const airplaneLimit = ref(0);
 
 const formData = reactive<FlightCreateRequest>({
@@ -39,49 +42,52 @@ const totalCapacity = computed(() => {
 });
 
 const isCapacityExceeded = computed(() => {
+  if (airplaneLimit.value === 0) return false;
   return totalCapacity.value > airplaneLimit.value;
 });
 
 onMounted(async () => {
   try {
-    const response = await getFlightForUpdate(flightId);
-    originalFlight.value = response.data;
+    await flightStore.fetchFlightById(flightId);
+
+    const flightData = originalFlight.value;
+
+    if (!flightData) {
+      toast.error('Flight data not found.');
+      router.push('/flight/all');
+      return;
+    }
     
-    // Populate form with existing data
-    formData.airlineId = response.data.airlineId;
-    formData.airplaneId = response.data.airplaneId;
-    formData.originAirportCode = response.data.originAirportCode;
-    formData.destinationAirportCode = response.data.destinationAirportCode;
+    formData.airlineId = flightData.airlineId;
+    formData.airplaneId = flightData.airplaneId;
+    formData.originAirportCode = flightData.originAirportCode;
+    formData.destinationAirportCode = flightData.destinationAirportCode;
     
-    // Format datetime for input
-    formData.departureTime = formatDateTimeForInput(response.data.departureTime);
-    formData.arrivalTime = formatDateTimeForInput(response.data.arrivalTime);
+    formData.departureTime = formatDateTimeForInput(flightData.departureTime);
+    formData.arrivalTime = formatDateTimeForInput(flightData.arrivalTime);
     
-    formData.terminal = response.data.terminal || '';
-    formData.gate = response.data.gate || '';
-    formData.baggageAllowance = response.data.baggageAllowance;
-    formData.facilities = response.data.facilities || '';
+    formData.terminal = flightData.terminal || '';
+    formData.gate = flightData.gate || '';
+    formData.baggageAllowance = flightData.baggageAllowance;
+    formData.facilities = flightData.facilities || '';
     
-    // Map classes
-    formData.classes = response.data.classes.map((cls: any) => ({
+    formData.classes = flightData.classes.map((cls: any) => ({
       classType: cls.classType,
       seatCapacity: cls.seatCapacity,
       price: Number(cls.price)
     }));
-    
-    // Get airplane capacity (assuming it's in response or fetch separately)
-    airplaneLimit.value = 200; // You might need to fetch this from airplane data
+
+    airplaneLimit.value = flightData.airplaneSeatCapacity || 0; 
     
   } catch (err: any) {
-    toast.error('Failed to load flight data');
-    router.push('/flight');
+    router.push('/flight/all');
   } finally {
     loadingData.value = false;
   }
 });
 
 const formatDateTimeForInput = (datetime: string): string => {
-  // Convert "2025-10-24T10:00:00" to "2025-10-24T10:00"
+  if (!datetime) return '';
   return datetime.slice(0, 16);
 };
 
@@ -101,71 +107,16 @@ const deleteClass = (index: number) => {
   }
 };
 
-const validateForm = (): boolean => {
-  if (!formData.departureTime) {
-    toast.error('Please select departure time');
-    return false;
-  }
-  
-  if (!formData.arrivalTime) {
-    toast.error('Please select arrival time');
-    return false;
-  }
-  
-  const now = new Date();
-  const departureDate = new Date(formData.departureTime);
-  
-  if (departureDate < now) {
-    toast.error('Departure time cannot be in the past');
-    return false;
-  }
-  
-  if (new Date(formData.departureTime) >= new Date(formData.arrivalTime)) {
-    toast.error('Arrival time must be after departure time');
-    return false;
-  }
-  
-  if (formData.classes.length === 0) {
-    toast.error('Please add at least one class');
-    return false;
-  }
-  
-  for (const cls of formData.classes) {
-    if (!cls.classType) {
-      toast.error('Please select class type for all classes');
-      return false;
-    }
-    if (cls.seatCapacity <= 0) {
-      toast.error('Seat capacity must be greater than 0');
-      return false;
-    }
-    if (cls.price <= 0) {
-      toast.error('Price must be greater than 0');
-      return false;
-    }
-  }
-  
+const handleSubmit = async () => {
   if (isCapacityExceeded.value) {
     toast.error('Total capacity exceeds airplane limit');
-    return false;
+    return;
   }
-  
-  return true;
-};
 
-const handleSubmit = async () => {
-  if (!validateForm()) return;
+  const success = await flightStore.updateFlight(flightId, formData);
   
-  loading.value = true;
-  try {
-    await updateFlight(flightId, formData);
-    toast.success('Flight updated successfully!');
+  if (success) {
     router.push('/flight/all');
-  } catch (err: any) {
-    const errorMsg = err.response?.data?.message || 'Failed to update flight';
-    toast.error(errorMsg);
-  } finally {
-    loading.value = false;
   }
 };
 
@@ -193,8 +144,6 @@ const getStatusLabel = computed(() => {
       return { text: 'Unknown', color: 'text-gray-600 bg-gray-100' };
   }
 });
-
-
 </script>
 
 <template>
@@ -274,7 +223,6 @@ const getStatusLabel = computed(() => {
             <p class="font-bold text-gray-900">{{ originalFlight?.originAirportCode }} → {{ originalFlight?.destinationAirportCode }}</p>
           </div>
 
-          <!-- Tambahan baru: Status -->
           <div>
             <p class="text-gray-600 mb-1">Current Status</p>
             <p
