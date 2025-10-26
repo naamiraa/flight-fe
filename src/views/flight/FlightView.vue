@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useFlightStore } from '@/stores/flight.store';
 import VButton from '@/components/common/VButton.vue';
@@ -8,6 +8,15 @@ import VSelect from '@/components/common/VSelect.vue';
 import VToggle from '@/components/common/VToggle.vue';
 import VFlightCard from '@/components/flight/VFlightCard.vue';
 import VEmptyState from '@/components/airplane/VEmptyState.vue';
+
+import VCancelFlightModal from '@/components/flight/VCancelFlightModal.vue';
+// import VSuccessCancelModal from '@/components/flight/VSuccessCancelModal.vue';
+
+
+const showCancelModal = ref(false);
+const showSuccessModal = ref(false);
+const selectedFlight = ref<any>(null);
+
 
 const router = useRouter();
 const flightStore = useFlightStore();
@@ -28,11 +37,26 @@ const handleUpdate = (id: string) => {
   router.push(`/flight/${id}/edit`);
 };
 
-const handleCancel = async (id: string) => {
-  if (confirm('Are you sure you want to cancel this flight?')) {
-    console.log('Cancel flight:', id);
+const handleCancel = (id: string) => {
+  const flight = flightStore.filteredFlights.find(f => f.id === id);
+  if (flight) {
+    selectedFlight.value = flight;
+    showCancelModal.value = true;
   }
 };
+
+const confirmCancelFlight = async () => {
+  if (!selectedFlight.value) return;
+  try {
+    await flightStore.cancelFlightById(selectedFlight.value.id);
+    showCancelModal.value = false;
+    showSuccessModal.value = true;
+  } catch (error) {
+    console.error('Failed to cancel flight:', error);
+  }
+};
+
+
 
 const handleBook = (flight: any) => {
   if (flightStore.tripMode.type === 'one-way') {
@@ -321,6 +345,21 @@ const isFlightSelected = (flightId: string) => {
           />
         </template>
       </section>
+
+      <VCancelFlightModal
+        :show="showCancelModal"
+        :flight="selectedFlight"
+        :loading="flightStore.loading"
+        @close="showCancelModal = false"
+        @confirm="confirmCancelFlight"
+      />
+
+      <VSuccessCancelModal
+        :show="showSuccessModal"
+        :flight-id="selectedFlight?.id || ''"
+        @close="showSuccessModal = false"
+      />
+
 
     </div>
   </div>

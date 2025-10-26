@@ -156,16 +156,18 @@ const getStatusColor = (status: string) => {
 
 
 
-    <VButton
-      variant="secondary"
-      class="text-red-600 hover:bg-red-100"
-      @click="emit('cancel', flight.id)"
-    >
-      <svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-      </svg>
-      Cancel
-    </VButton>
+      <VButton
+        v-if="flight.status !== 'Cancelled'"
+        type="button"
+        variant="secondary"
+        class="text-red-600 hover:bg-red-100"
+        @click="emit('cancel', flight.id)"
+      >
+        <svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+        Cancel
+      </VButton>
 
 
       <!-- Booking / Selection button -->

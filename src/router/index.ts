@@ -7,6 +7,7 @@ import AirplaneEditView from '@/views/airplane/AirplaneEditView.vue';
 import FlightView from '@/views/flight/FlightView.vue';
 import CreateFlightView from '@/views/flight/CreateFlightView.vue';
 import FlightEditView from '@/views/flight/FlightEditView.vue';
+import FlightDetailView from '@/views/flight/FlightDetailView.vue';
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -18,7 +19,8 @@ const routes = [
 
   { path: '/flight/all', name: 'flight', component: FlightView },
   { path: '/flight/create', name: 'create-flights', component: CreateFlightView },
-  { path: '/flight/:id/edit', name: 'edit-flight', component: FlightEditView}
+  { path: '/flight/:id/edit', name: 'edit-flight', component: FlightEditView},
+  { path: '/flight/:id', name: 'detail-flight', component: FlightDetailView }, 
 
 ];
 

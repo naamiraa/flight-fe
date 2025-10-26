@@ -241,6 +241,26 @@ export const useFlightStore = defineStore('flight', () => {
 
 
 
+// Inside cancelFlightById in flight.store.ts
+
+  const cancelFlightById = async (id: string) => {
+    loading.value = true;
+    error.value = null;
+    try {
+      await axios.post(`${API_BASE_URL}/flights/${id}/delete`);
+      
+      toast.success('Flight cancelled successfully!');
+      await fetchFlights(); 
+    } catch (err: any) {
+      const message = err.response?.data?.message || err.message || 'Failed to cancel flight';
+      error.value = message;
+      toast.error(message);
+    } finally {
+      loading.value = false;
+    }
+  };
+
+
   const selectDepartureFlight = async (flight: Flight) => {
     tripMode.value.departureFlight = flight;
     if (tripMode.value.type === 'round-trip') {
@@ -320,6 +340,7 @@ export const useFlightStore = defineStore('flight', () => {
     createFlight, 
     fetchFlightById, 
     updateFlight,
+    cancelFlightById,
     selectDepartureFlight,
     selectReturnFlight,
     resetFilters,
