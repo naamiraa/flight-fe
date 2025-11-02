@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useBookingStore } from '@/stores/booking.store.ts';
 import VButton from '@/components/common/VButton.vue';
@@ -10,8 +10,18 @@ import VBookingTable from '@/components/booking/VBookingTable.vue';
 import VEmptyState from '@/components/airplane/VEmptyState.vue';
 import { toast } from 'vue-sonner';
 
+import { storeToRefs } from 'pinia';
+import type { Booking } from '@/interfaces/booking.interface';
+import VCancelBookingModal from '@/components/booking/VCancelBookingModal.vue';
+
 const router = useRouter();
 const bookingStore = useBookingStore();
+
+const { loadingAction } = storeToRefs(bookingStore);
+
+const showCancelModal = ref(false);
+const selectedBooking = ref<Booking | null>(null);
+
 
 onMounted(() => {
   bookingStore.fetchBookings();
@@ -21,12 +31,26 @@ const handleDetail = (id: string) => {
   router.push(`/bookings/${id}`);
 };
 
-const handleCancel = async (id: string) => {
-  if (confirm('Are you sure you want to cancel this booking?')) {
-    try {
-      await bookingStore.cancelBooking(id);
-    } catch (err) {
-    }
+
+const handleCancel = (id: string) => {
+  const bookingToCancel = bookingStore.bookings.find(b => b.id === id);
+  
+  if (bookingToCancel) {
+    selectedBooking.value = bookingToCancel;
+    showCancelModal.value = true;
+  } else {
+    toast.error('Booking not found');
+  }
+};
+
+
+
+const confirmCancel = async () => {
+  if (selectedBooking.value) {
+    await bookingStore.cancelBooking(selectedBooking.value.id);
+    
+    showCancelModal.value = false;
+    selectedBooking.value = null; 
   }
 };
 
@@ -185,6 +209,15 @@ const handleViewStatistics = () => {
           icon="🎫"
         />
       </section>
+
+
+      <VCancelBookingModal
+      :show="showCancelModal"
+      :booking="selectedBooking"
+      :loading="loadingAction"
+      @close="showCancelModal = false"
+      @confirm="confirmCancel"
+    />
 
       <!-- Info Banner -->
       <section class="mt-8">

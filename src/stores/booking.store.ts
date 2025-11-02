@@ -144,7 +144,7 @@ export const useBookingStore = defineStore('booking', () => {
     loadingAction.value = true;
     error.value = null;
     try {
-      const response = await axios.post<CommonResponseInterface<any>>(`${API_BASE_URL}/bookings/${id}/cancel`);
+      const response = await axios.post<CommonResponseInterface<any>>(`${API_BASE_URL}/bookings/${id}/delete`);
       toast.success(response.data.message || 'Booking cancelled successfully!');
       
       await fetchBookings(); 
