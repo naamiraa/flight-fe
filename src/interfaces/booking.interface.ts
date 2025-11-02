@@ -1,3 +1,19 @@
+/**
+ * data penumpang yang sudah di-book, 
+ * lengkap dengan kursinya.
+ */
+export interface BookedPassenger {
+  id: string;
+  fullName: string;
+  birthDate: string;
+  gender: string;
+  idPassport: string;
+  seatCode: string;
+}
+
+/**
+ * data booking utama
+ */
 export interface Booking {
   id: string;
   flightId: string;
@@ -13,17 +29,8 @@ export interface Booking {
   departureTime: string;
   createdAt: string;
   updatedAt: string;
-  passengers: Passenger[];
-  isDeleted: boolean; // <-- 1. TAMBAHKAN INI
-}
-
-export interface Passenger {
-  id: string;
-  fullName: string;
-  birthDate: string;
-  gender: string;
-  idPassport: string;
-  seatCode: string;
+  passengers: BookedPassenger[]; 
+  isDeleted: boolean;
 }
 
 export interface BookingFilters {
@@ -34,29 +41,31 @@ export interface BookingFilters {
   showInactive: boolean;
 }
 
+export interface BookingStats {
+  totalBookings: number; 
+  paidBookings: number;   
+  unpaidBookings: number;   
+}
+
+/**
+ * Request untuk memilih penumpang & kursi
+ */
+export interface PassengerBookingRequest {
+  passengerId: string;
+  seatCode: string;
+}
+
+/**
+ * Request utama untuk membuat booking
+ */
 export interface BookingCreateRequest {
   flightId: string;
   classFlightId: number;
   contactEmail: string;
   contactPhone: string;
-  passengerCount: number;
-  passengers: PassengerCreateRequest[];
+  passengers: PassengerBookingRequest[];
 }
 
-export interface PassengerCreateRequest {
-  fullName: string;
-  birthDate: string;
-  gender: number;
-  idPassport: string;
-  seatCode: string;
-}
-
-export interface BookingStats {
-  totalBookings: number; 
-  paidBookings: number;   
-  unpaidBookings: number;  
-}
 
 export interface BookingDetail extends Booking {
-
 }
