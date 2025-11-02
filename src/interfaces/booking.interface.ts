@@ -31,6 +31,15 @@ export interface Booking {
   updatedAt: string;
   passengers: BookedPassenger[]; 
   isDeleted: boolean;
+
+  // ini buat data2 yg td blm ada
+  airlineName: string;
+  aircraftType: string;
+  arrivalTime: string;
+  terminal: string;
+  gate: string;
+  baggageAllowance: number;
+  flightStatus: string;
 }
 
 export interface BookingFilters {

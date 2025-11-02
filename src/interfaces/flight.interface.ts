@@ -1,7 +1,6 @@
 import type { ClassFlight, ClassFlightCreate, ClassFlightDetail } from "./classflight.interface";
 import type { Seat } from "./seat.interface";
 
-// src/interfaces/flight.interface.ts
 export interface Flight {
   id: string;
   airlineId: string;

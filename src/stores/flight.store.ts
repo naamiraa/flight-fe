@@ -241,7 +241,6 @@ export const useFlightStore = defineStore('flight', () => {
 
 
 
-// Inside cancelFlightById in flight.store.ts
 
   const cancelFlightById = async (id: string) => {
     loading.value = true;
