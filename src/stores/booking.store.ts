@@ -5,7 +5,8 @@ import type {
   BookingFilters, 
   BookingStats, 
   BookingCreateRequest, 
-  BookingDetail 
+  BookingDetail,
+  BookingUpdateRequest
 } from '@/interfaces/booking.interface';
 import type { FlightDetail } from '@/interfaces/flight.interface';
 import type { Seat } from '@/interfaces/seat.interface';
@@ -42,7 +43,6 @@ export const useBookingStore = defineStore('booking', () => {
   });
 
   // - ACTIONS -
-
   const fetchBookings = async () => {
     loading.value = true;
     error.value = null;
@@ -110,6 +110,35 @@ export const useBookingStore = defineStore('booking', () => {
       loadingAction.value = false;
     }
   };
+
+
+
+  const updateBooking = async (id: string, data: BookingUpdateRequest): Promise<BookingDetail | null> => {
+    loadingAction.value = true;
+    error.value = null;
+    try {
+      const response = await axios.put<CommonResponseInterface<BookingDetail>>(`${API_BASE_URL}/bookings/${id}/update`, data);
+      toast.success(response.data.message || 'Booking updated successfully!');
+      
+      // Update data di 'currentBooking' jika berhasil
+      if (currentBooking.value && currentBooking.value.id === id) {
+        currentBooking.value = response.data.data;
+      }
+      
+      return response.data.data; 
+    } catch (err: any) {
+      const message = err.response?.data?.message || err.message || 'Failed to update booking';
+      error.value = message;
+      toast.error(message);
+      return null;
+    } finally {
+      loadingAction.value = false;
+    }
+  };
+
+
+
+
 
   const cancelBooking = async (id: string): Promise<boolean> => {
     loadingAction.value = true;
@@ -191,6 +220,7 @@ export const useBookingStore = defineStore('booking', () => {
     fetchBookingById,
     createBooking,
     cancelBooking,
+    updateBooking,
     fetchFlightForBooking,
     fetchAvailableSeats,
     resetFilters

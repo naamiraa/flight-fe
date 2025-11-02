@@ -1,6 +1,6 @@
 /**
  * data penumpang yang sudah di-book, 
- * lengkap dengan kursinya.
+ * sm kursinya.
  */
 export interface BookedPassenger {
   id: string;
@@ -57,7 +57,7 @@ export interface BookingStats {
 }
 
 /**
- * Request untuk memilih penumpang & kursi
+ * Request untuk milih penumpang & kursi
  */
 export interface PassengerBookingRequest {
   passengerId: string;
@@ -65,13 +65,21 @@ export interface PassengerBookingRequest {
 }
 
 /**
- * Request utama untuk membuat booking
+ * Request utama untuk create booking
  */
 export interface BookingCreateRequest {
   flightId: string;
   classFlightId: number;
   contactEmail: string;
   contactPhone: string;
+  passengers: PassengerBookingRequest[];
+}
+
+
+export interface BookingUpdateRequest {
+  contactEmail: string;
+  contactPhone: string;
+  classFlightId?: number;
   passengers: PassengerBookingRequest[];
 }
 

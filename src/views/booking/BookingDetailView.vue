@@ -75,7 +75,7 @@ const formatDate = (date: string) => {
 };
 
 const handleUpdate = () => {
-  router.push(`/bookings/${bookingId}/edit`);
+  router.push(`/bookings/${bookingId}/update`);
 };
 
 const handleCancel = async () => {
