@@ -55,7 +55,7 @@ const confirmCancel = async () => {
 };
 
 const handleViewStatistics = () => {
-  toast.info('Statistics feature coming soon!');
+  router.push('/statistics/booking');
 };
 </script>
 

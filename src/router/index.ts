@@ -12,6 +12,7 @@ import BookingsView from '@/views/booking/BookingsView.vue';
 import CreateBookingView from '@/views/booking/CreateBookingView.vue';
 import BookingDetailView from '@/views/booking/BookingDetailView.vue';
 import BookingEditView from '@/views/booking/BookingEditView.vue';
+import BookingStatisticsView from '@/views/booking/BookingStatisticsView.vue';
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -31,6 +32,13 @@ const routes = [
   { path: '/bookings/create', name: 'create-booking', component: CreateBookingView },
   { path: '/bookings/:id/update', name: 'update-booking', component: BookingEditView},
   { path: '/bookings/:id', name: 'detail-booking', component: BookingDetailView }, 
+
+
+  {
+  path: '/statistics/booking',
+  name: 'booking-statistics',
+  component: BookingStatisticsView // Halaman baru yang akan kita buat
+}
 
 ];
 
