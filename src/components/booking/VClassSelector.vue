@@ -1,4 +1,3 @@
-// src/components/booking/VClassSelector.vue
 <script setup lang="ts">
 import type { ClassFlightDetail } from '@/interfaces/classflight.interface';
 

@@ -52,7 +52,7 @@ export interface FlightFilters {
   airline: string;
   status: string;
   search: string;
-  showInactive: boolean;
+  showActiveOnly: boolean;
 }
 
 export interface TripMode {

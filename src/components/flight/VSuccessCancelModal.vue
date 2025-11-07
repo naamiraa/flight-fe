@@ -1,5 +1,4 @@
-<!-- // src/components/flight/VSuccessCancelModal.vue
-<script setup lang="ts">
+<!-- <script setup lang="ts">
 import VButton from '@/components/common/VButton.vue';
 
 interface Props {

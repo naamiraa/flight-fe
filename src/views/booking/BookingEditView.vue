@@ -9,6 +9,7 @@ import VClassSelector from '@/components/booking/VClassSelector.vue';
 import { useBookingStore } from '@/stores/booking.store';
 import { usePassengerStore } from '@/stores/passenger.store';
 import type { BookingUpdateRequest, PassengerBookingRequest, BookedPassenger } from '@/interfaces/booking.interface';
+
 import { toast } from 'vue-sonner';
 
 const router = useRouter();
@@ -20,11 +21,12 @@ const passengerStore = usePassengerStore();
 
 const { 
   currentBooking: booking, 
-  flightForBooking: flight, 
+  departureFlight: flight, 
   loading: loadingBooking, 
   loadingAction: submitting 
 } = storeToRefs(bookingStore);
-const { fetchBookingById, fetchFlightForBooking, updateBooking } = bookingStore;
+
+const { fetchBookingById, fetchDepartureFlight, updateBooking } = bookingStore;
 
 // --AMBIL STATE & ACTION (PASSENGER) -
 const { 
@@ -35,14 +37,13 @@ const { fetchAllPassengers } = passengerStore;
 
 const selectedClassId = ref<number | null>(null);
 
-// Data form, akan diisi di onMounted
 const updateData = reactive<{
   contactEmail: string;
   contactPhone: string;
     passengers: Array<{
     passengerId: string | null;
     originalSeatCode: string; 
-    seatCode: string;         // <-- Ini untuk v-model dropdown
+    seatCode: string;      
     }>;
 }>({
   contactEmail: '',
@@ -52,10 +53,9 @@ const updateData = reactive<{
 
 const loading = computed(() => loadingBooking.value || loadingPassengers.value);
 
-// -COMPUTED PROPERTIES -
 const selectedClass = computed(() => {
   if (!flight.value || !selectedClassId.value) return null;
-  return flight.value.classes.find(c => c.id === selectedClassId.value);
+  return flight.value.classes.find((c: any) => c.id === selectedClassId.value);
 });
 
 // Kursi yang tersedia = (Semua kursi di kelas) - (yang sudah dibooking orang lain)
@@ -64,7 +64,7 @@ const availableSeats = computed(() => {
   // Ambil daftar seatCode yang sedang dipakai di form
   const seatsInForm = updateData.passengers.map(p => p.seatCode);
   
-  return selectedClass.value.seats.filter(seat => 
+  return selectedClass.value.seats.filter((seat: any) => 
     !seat.isBooked || // Kursi kosong, ATAU
     seatsInForm.includes(seat.seatCode) // Kursi ini sedang dipakai di form
   );
@@ -80,7 +80,7 @@ const canAddMore = computed(() => updateData.passengers.length < 10);
 onMounted(async () => {
   await fetchAllPassengers();
   
-  // Ambil data booking yang mau di-edit
+  // Ambil data booking yang mau diedit
   await fetchBookingById(bookingId);
   
   if (!booking.value) {
@@ -89,8 +89,7 @@ onMounted(async () => {
     return;
   }
   
-  // Ambil data flight terkait (untuk info kelas, kursi, dll)
-  await fetchFlightForBooking(booking.value.flightId);
+  await fetchDepartureFlight(booking.value.flightId);
   
   if (!flight.value) {
     toast.error('Failed to load flight details');
@@ -98,8 +97,7 @@ onMounted(async () => {
     return;
   }
 
-  // Cari classId dari booking yang ada
-  const currentClass = flight.value.classes.find(c => c.classType === booking.value!.classType);
+  const currentClass = flight.value.classes.find((c: any) => c.classType === booking.value!.classType);
   if (currentClass) {
     selectedClassId.value = currentClass.id;
   }
@@ -110,7 +108,7 @@ onMounted(async () => {
     updateData.passengers = booking.value.passengers.map((p: BookedPassenger) => ({
     passengerId: p.id,
     originalSeatCode: p.seatCode, 
-    seatCode: p.seatCode         // <-- v-model diisi dengan seat yg lama
+    seatCode: p.seatCode       
     }));
 });
 
@@ -280,7 +278,7 @@ const formatDateTime = (datetime: string) => {
             <div class="w-1 h-6 bg-gray-600 rounded-full"></div>
             <h2 class="text-xl font-bold text-gray-900">Flight Information</h2>
           </div>
-          <p class="text-sm text-gray-600 font-semibold">⚠️ Flight details cannot be changed</p>
+          <p class="text-sm text-gray-600 font-semibold">Flight details cannot be changed</p>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">

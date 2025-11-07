@@ -1,15 +1,11 @@
-// src/views/FlightDetail.vue
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import VButton from '@/components/common/VButton.vue';
 import VSeatMap from '@/components/flight/VSeatMap.vue';
-// 1. REMOVE incorrect import
-// import { getFlightDetail } from '@/services/flight.store';
 import type { FlightDetail } from '@/interfaces/flight.interface';
 import { toast } from 'vue-sonner';
 
-// 2. IMPORT the correct store hook and storeToRefs
 import { useFlightStore } from '@/stores/flight.store';
 import { storeToRefs } from 'pinia';
 
@@ -17,19 +13,13 @@ const router = useRouter();
 const route = useRoute();
 const flightId = route.params.id as string;
 
-// 3. INITIALIZE the store
 const flightStore = useFlightStore();
 
-// 4. GET reactive state from the store
-// Alias currentFlight to flight to match the rest of your template code
+// GET reactive state from the store
 const { loading, currentFlight: flight, error } = storeToRefs(flightStore);
 
-// 5. REMOVE local refs that are now handled by the store
-// const loading = ref(true);
-// const flight = ref<FlightDetail | null>(null);
 const expandedClasses = ref<Set<number>>(new Set());
 
-// --- Computed properties remain the same, they use `flight.value` ---
 const canUpdate = computed(() => {
   return flight.value &&
          (flight.value.status === 'Scheduled' || flight.value.status === 'Delayed') &&
@@ -42,28 +32,20 @@ const canBook = computed(() => {
          !flight.value.isDeleted;
 });
 
-// 6. UPDATE onMounted
 onMounted(async () => {
-  // REMOVE local loading = true; (store handles it)
   try {
-    // CALL the store action
     await flightStore.fetchFlightById(flightId);
 
-    // Check if the fetch failed (store sets error, currentFlight remains null)
     if (!flight.value) {
-      // Toast error is already handled by the store's catch block
-      router.push('/flight/all'); // Redirect if fetch failed
+      router.push('/flight/all'); 
     }
   } catch (err) {
-      // Catch unexpected errors during the call itself (less likely)
       console.error("Unexpected error in onMounted:", err);
       toast.error('An unexpected error occurred loading flight details.');
       router.push('/flight/all');
   }
-  // REMOVE finally block (store handles loading state)
 });
 
-// --- Other methods remain the same ---
 const toggleSeatMap = (classId: number) => {
   if (expandedClasses.value.has(classId)) {
     expandedClasses.value.delete(classId);
@@ -72,7 +54,7 @@ const toggleSeatMap = (classId: number) => {
   }
 };
 
-const getStatusColor = (status: string | undefined) => { // Add undefined check
+const getStatusColor = (status: string | undefined) => { 
   if (!status) return 'bg-gray-100 text-gray-700 border-gray-300';
   const colors: any = {
     'Scheduled': 'bg-blue-100 text-blue-700 border-blue-300',
@@ -84,7 +66,7 @@ const getStatusColor = (status: string | undefined) => { // Add undefined check
   return colors[status] || 'bg-gray-100 text-gray-700 border-gray-300';
 };
 
-const formatDateTime = (datetime: string | undefined) => { // Add undefined check
+const formatDateTime = (datetime: string | undefined) => { 
   if (!datetime) return 'N/A';
   const date = new Date(datetime);
   return date.toLocaleString('id-ID', {
@@ -97,7 +79,7 @@ const formatDateTime = (datetime: string | undefined) => { // Add undefined chec
 };
 
 const handleUpdate = () => {
-  router.push(`/flight/${flightId}/edit`); // Changed path
+  router.push(`/flight/${flightId}/edit`); 
 };
 
 const handleBook = () => {
@@ -106,7 +88,6 @@ const handleBook = () => {
 
 const handleCancel = () => {
   if (confirm('Are you sure you want to cancel this flight?')) {
-    // TODO: Implement cancel flight (needs a store action)
     toast.info('Cancel flight functionality not yet implemented.');
   }
 };

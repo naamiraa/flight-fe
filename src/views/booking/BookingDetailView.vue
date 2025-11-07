@@ -6,6 +6,7 @@ import { useBookingStore } from '@/stores/booking.store';
 import type { Booking } from '@/interfaces/booking.interface';
 import { toast } from 'vue-sonner';
 import { storeToRefs } from 'pinia';
+import VCancelBookingModal from '@/components/booking/VCancelBookingModal.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -23,17 +24,40 @@ const {
 
 const { fetchBookingById, cancelBooking } = bookingStore;
 
+const showCancelModal = ref(false); 
 
 
 const canUpdate = computed(() => {
-  return booking.value && 
-         booking.value.status !== 'Cancelled' &&
-         booking.value.status !== 'Rescheduled';
+  if (!booking.value) return false;
+
+  // 1. Cek status booking (TIDAK Boleh Cancelled/Rescheduled)
+  const validBookingStatus = booking.value.status !== 'Cancelled' && 
+                             booking.value.status !== 'Rescheduled';
+
+  // 2. Cek status penerbangan (HANYA Boleh Scheduled/Delayed)
+  const validFlightStatus = booking.value.flightStatus === 'Scheduled' || 
+                            booking.value.flightStatus === 'Delayed';
+
+  // Tombol update HANYA muncul jika KEDUA kondisi terpenuhi
+  return validBookingStatus && validFlightStatus;
 });
 
+
+
+
 const canCancel = computed(() => {
-  return booking.value && 
-         (booking.value.status === 'Unpaid' || booking.value.status === 'Paid');
+  if (!booking.value) return false;
+
+  // 1. Cek status booking (HARUS 'Unpaid' atau 'Paid')
+  const validBookingStatus = booking.value.status === 'Unpaid' || 
+  booking.value.status === 'Paid';
+
+    // 2. Cek status penerbangan (HARUS 'Scheduled' atau 'Delayed')
+  const validFlightStatus = booking.value.flightStatus === 'Scheduled' || 
+  booking.value.flightStatus === 'Delayed';
+
+  // Tombol cancel HANYA muncul jika KEDUA kondisi terpenuhi
+  return validBookingStatus && validFlightStatus;
 });
 
 const getStatusColor = (status: string) => {
@@ -78,15 +102,21 @@ const handleUpdate = () => {
   router.push(`/bookings/${bookingId}/update`);
 };
 
-const handleCancel = async () => {
-  if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
-    const success = await cancelBooking(bookingId);
-    
-    if (success) {
-      await fetchBookingById(bookingId);
-    }
+const handleCancel = () => {
+  showCancelModal.value = true;
+};
+
+const confirmCancel = async () => {
+  const success = await cancelBooking(bookingId);
+  
+  showCancelModal.value = false; 
+  
+  if (success) {
+    await fetchBookingById(bookingId);
   }
 };
+
+
 </script>
 
 <template>
@@ -374,4 +404,13 @@ const handleCancel = async () => {
       </div>
     </div>
   </div>
+
+  <VCancelBookingModal
+      :show="showCancelModal"
+      :booking="booking" 
+      :loading="loadingAction"
+      @close="showCancelModal = false"
+      @confirm="confirmCancel"
+    />
+
 </template>

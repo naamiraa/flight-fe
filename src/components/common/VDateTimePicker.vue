@@ -1,4 +1,3 @@
-// src/components/common/VDateTimePicker.vue
 <script setup lang="ts">
 interface Props {
   modelValue: string;

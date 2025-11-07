@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Booking } from '@/interfaces/booking.interface';
+import VButton from '@/components/common/VButton.vue'; 
 
 interface Props {
   bookings: Booking[];
@@ -33,8 +34,21 @@ const formatDateTime = (datetime: string) => {
   });
 };
 
+// const canCancel = (booking: Booking) => {
+//   return booking.status === 'Unpaid' || booking.status === 'Paid';
+// };
+
 const canCancel = (booking: Booking) => {
-  return booking.status === 'Unpaid' || booking.status === 'Paid';
+  // 1. Cek status booking (HARUS 'Unpaid' atau 'Paid')
+  const validBookingStatus = booking.status === 'Unpaid' || 
+                             booking.status === 'Paid';
+
+  // 2. Cek status penerbangan (HARUS 'Scheduled' atau 'Delayed')
+  const validFlightStatus = booking.flightStatus === 'Scheduled' || 
+                            booking.flightStatus === 'Delayed';
+
+  // Tombol cancel HANYA muncul jika KEDUA kondisi terpenuhi
+  return validBookingStatus && validFlightStatus;
 };
 </script>
 
@@ -86,27 +100,28 @@ const canCancel = (booking: Booking) => {
             <td class="px-6 py-4 text-sm text-gray-600">{{ formatDateTime(booking.createdAt) }}</td>
             <td class="px-6 py-4">
               <div class="flex items-center justify-center gap-2">
-                <button
+                <VButton
                   @click="emit('detail', booking.id)"
-                  class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
-                  title="Detail"
+                  variant="outline"  size="sm"  title="Detail"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                   </svg>
-                </button>
-                
-                <button
+                  <span>Detail</span>
+                </VButton>
+                 
+                <VButton
                   v-if="canCancel(booking)"
-                  @click="emit('cancel', booking.id)"
-                  class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
-                  title="Cancel"
+                   @click="emit('cancel', booking.id)"
+                  variant="outline"  size="sm"
+                  class="!border-red-600 !text-red-600 !hover:bg-red-50"  title="Cancel"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                   </svg>
-                </button>
+                  <span>Cancel</span>
+                </VButton>
               </div>
             </td>
           </tr>

@@ -135,19 +135,17 @@ const handleViewStatistics = () => {
               v-model="bookingStore.filters.status"
               :options="['Unpaid', 'Paid', 'Cancelled', 'Rescheduled']"
               placeholder="All Status"
-              icon="📊"
             />
             
             <VInput
               v-model="bookingStore.filters.email"
               placeholder="Contact email..."
-              icon="📧"
             />
             
             <div class="flex items-center">
               <VToggle
-                v-model="bookingStore.filters.showInactive"
-                label="Show Inactive"
+                v-model="bookingStore.filters.showActiveOnly"
+                label="Active Only"
               />
             </div>
           </div>
@@ -156,7 +154,6 @@ const handleViewStatistics = () => {
             <VInput
               v-model="bookingStore.filters.search"
               placeholder="Search booking ID, email, phone..."
-              icon="🔍"
             />
           </div>
           
@@ -211,13 +208,13 @@ const handleViewStatistics = () => {
       </section>
 
 
-      <VCancelBookingModal
-      :show="showCancelModal"
-      :booking="selectedBooking"
-      :loading="loadingAction"
-      @close="showCancelModal = false"
-      @confirm="confirmCancel"
-    />
+        <VCancelBookingModal
+        :show="showCancelModal"
+        :booking="selectedBooking"
+        :loading="loadingAction"
+        @close="showCancelModal = false"
+        @confirm="confirmCancel"
+      />
 
       <!-- Info Banner -->
       <section class="mt-8">

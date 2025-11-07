@@ -1,4 +1,3 @@
-// src/components/flight/VClassConfigCard.vue
 <script setup lang="ts">
 import VSelect from '@/components/common/VSelect.vue';
 import VInput from '@/components/common/VInput.vue';

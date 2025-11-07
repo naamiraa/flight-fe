@@ -35,10 +35,10 @@ const routes = [
 
 
   {
-  path: '/statistics/booking',
-  name: 'booking-statistics',
-  component: BookingStatisticsView // Halaman baru yang akan kita buat
-}
+    path: '/statistics/booking',
+    name: 'booking-statistics',
+    component: BookingStatisticsView 
+  }
 
 ];
 

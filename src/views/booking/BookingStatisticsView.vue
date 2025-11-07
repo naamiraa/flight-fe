@@ -6,7 +6,6 @@ import { storeToRefs } from 'pinia';
 import VButton from '@/components/common/VButton.vue';
 import VSelect from '@/components/common/VSelect.vue';
 
-// Import Chart.js dan komponen vue-chartjs
 import { Bar, Line } from 'vue-chartjs';
 import {
   Chart as ChartJS,
@@ -21,7 +20,6 @@ import {
   Colors
 } from 'chart.js';
 
-// Daftarkan komponen Chart.js
 ChartJS.register(
   Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, PointElement, LineElement, Colors
 );
@@ -52,17 +50,15 @@ const months = ref([
   { value: 12, label: 'December' },
 ]);
 
-// --- Ambil Data Saat Komponen Dimuat ---
 onMounted(() => {
   store.fetchBookingStats(selectedMonth.value, selectedYear.value);
 });
 
-// --- Fungsi untuk Refresh Data ---
+// Refresh Data 
 const handleRefresh = () => {
   store.fetchBookingStats(selectedMonth.value, selectedYear.value);
 };
 
-// --- Computed Property untuk Chart Data ---
 const chartData = computed(() => {
   if (!stats.value?.revenueChartData) {
     return { labels: [], datasets: [] };
@@ -76,7 +72,7 @@ const chartData = computed(() => {
     datasets: [
       {
         label: 'Total Revenue',
-        backgroundColor: '#3b82f6', // Biru
+        backgroundColor: '#3b82f6',
         borderColor: '#3b82f6',
         data,
       }

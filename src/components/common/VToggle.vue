@@ -1,4 +1,3 @@
-// src/components/common/VToggle.vue
 <script setup lang="ts">
 interface Props {
   modelValue: boolean;

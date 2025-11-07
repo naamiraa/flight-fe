@@ -1,4 +1,3 @@
-// src/components/flight/VCancelFlightModal.vue
 <script setup lang="ts">
 import VModal from '@/components/common/VModal.vue';
 import VButton from '@/components/common/VButton.vue';

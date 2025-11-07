@@ -1,4 +1,3 @@
-<!-- src/components/flight/VSeatMap.vue -->
 <script setup lang="ts">
 import type { Seat } from '@/interfaces/seat.interface';
 

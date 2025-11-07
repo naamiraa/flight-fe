@@ -232,19 +232,17 @@ const isFlightSelected = (flightId: string) => {
               v-model="flightStore.filters.status"
               :options="['Scheduled', 'In Flight', 'Finished', 'Delayed', 'Cancelled']"
               placeholder="All Status"
-              icon="📊"
             />
 
             <VInput
               v-model="flightStore.filters.search"
               placeholder="Search flight number or airline..."
-              icon="🔍"
             />
 
             <div class="flex items-center">
               <VToggle
-                v-model="flightStore.filters.showInactive"
-                label="Show Inactive Flights"
+                v-model="flightStore.filters.showActiveOnly"
+                label="Show Active Only"
               />
             </div>
           </div>
@@ -328,6 +326,10 @@ const isFlightSelected = (flightId: string) => {
               :flight="flight"
               :selectable="flightStore.tripMode.type === 'round-trip'"
               :selected="isFlightSelected(flight.id)"
+
+              :is-updatable="flight.status === 'Scheduled' || flight.status === 'Delayed'"
+              :is-bookable="flight.status === 'Scheduled'"
+
               @detail="handleDetail"
               @update="handleUpdate"
               @cancel="handleCancel"
