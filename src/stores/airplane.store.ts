@@ -206,48 +206,6 @@ export const useAirplaneStore = defineStore('airplane', {
       }
     },
 
-    async updateAirplane(id: string, payload: any): Promise<boolean> {
-      this.loading = true;
-      this.error = null;
-
-      try {
-        await axios.put(`${API_BASE_URL}/airplanes/${id}/update`, payload);
-        toast.success('Airplane updated successfully!');
-
-        const index = this.airplanes.findIndex(a => a.id === id);
-        if (index !== -1 && this.airplanes[index]) {
-          this.airplanes[index] = {
-            ...this.airplanes[index],
-            ...payload,
-          };
-        }
-
-        return true;
-      } catch (err: any) {
-          let message = 'Failed to update airplane'; 
-          if (err.response && err.response.data) {
-            if (err.response.data.errors && Array.isArray(err.response.data.errors) && err.response.data.errors.length > 0) {
-              message = err.response.data.errors[0].defaultMessage;
-            } else if (err.response.data.message) {
-              message = err.response.data.message;
-            } else if (err.response.data.error) {
-              message = err.response.data.error;
-            } else {
-              message = err.message;
-            }
-          } else {
-            message = err.message;
-          }
-
-          this.error = message;
-          toast.error(message); 
-          return false; 
-          
-        } finally {
-          this.loading = false;
-        }
-    },
-
     resetFilters() {
       this.filters = {
         search: '',

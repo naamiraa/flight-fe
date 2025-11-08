@@ -3,7 +3,6 @@ import HomeView from '../views/HomeView.vue';
 import AirplaneListView from '../views/airplane/AirplanesView.vue';
 import AirplaneDetailView from '../views/airplane/AirplaneDetailView.vue';
 import AirplaneRegisterView from '../views/airplane/AirplaneRegisterView.vue';
-import AirplaneEditView from '@/views/airplane/AirplaneEditView.vue';
 import FlightView from '@/views/flight/FlightView.vue';
 import CreateFlightView from '@/views/flight/CreateFlightView.vue';
 import FlightEditView from '@/views/flight/FlightEditView.vue';
@@ -19,7 +18,6 @@ const routes = [
   { path: '/airplanes', name: 'airplanes', component: AirplaneListView },
   { path: '/airplanes/create', name: 'create-airplane', component: AirplaneRegisterView },
   { path: '/airplanes/:id', name: 'detail-airplane', component: AirplaneDetailView }, 
-  { path: '/airplanes/:id/edit', name: 'edit-airplane', component: AirplaneEditView },
 
 
   { path: '/flight/all', name: 'flight', component: FlightView },

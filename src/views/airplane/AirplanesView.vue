@@ -36,7 +36,6 @@ watch(
 );
 
 const handleEdit = (id: string) => {
-  router.push(`/airplanes/${id}/edit`);
 };
 
 const openDeactivateConfirm = (id: string) => {
