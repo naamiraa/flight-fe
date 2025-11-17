@@ -30,6 +30,7 @@ docker-push:
     - docker push $DOCKER_IMAGE_NAME:$IMAGE_TAG
   only:
     - feat/deployment
+    
 
 deploy:
   stage: deploy
