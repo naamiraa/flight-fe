@@ -3,7 +3,6 @@ import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import VButton from '@/components/common/VButton.vue';
 import VSeatMap from '@/components/flight/VSeatMap.vue';
-import type { FlightDetail } from '@/interfaces/flight.interface';
 import { toast } from 'vue-sonner';
 
 import { useFlightStore } from '@/stores/flight.store';
@@ -19,6 +18,7 @@ const flightStore = useFlightStore();
 const { loading, currentFlight: flight, error } = storeToRefs(flightStore);
 
 const expandedClasses = ref<Set<number>>(new Set());
+const expandedBookings = ref<Set<string>>(new Set()); // State untuk toggle passenger list
 
 const canUpdate = computed(() => {
   return flight.value &&
@@ -30,6 +30,12 @@ const canBook = computed(() => {
   return flight.value &&
          flight.value.status === 'Scheduled' &&
          !flight.value.isDeleted;
+});
+
+const canCancel = computed(() => {
+    return flight.value && 
+           (flight.value.status === 'Scheduled' || flight.value.status === 'Delayed') &&
+           !flight.value.isDeleted;
 });
 
 onMounted(async () => {
@@ -46,11 +52,21 @@ onMounted(async () => {
   }
 });
 
+// --- Methods ---
+
 const toggleSeatMap = (classId: number) => {
   if (expandedClasses.value.has(classId)) {
     expandedClasses.value.delete(classId);
   } else {
     expandedClasses.value.add(classId);
+  }
+};
+
+const toggleBooking = (bookingId: string) => {
+  if (expandedBookings.value.has(bookingId)) {
+    expandedBookings.value.delete(bookingId);
+  } else {
+    expandedBookings.value.add(bookingId);
   }
 };
 
@@ -61,7 +77,11 @@ const getStatusColor = (status: string | undefined) => {
     'In Flight': 'bg-green-100 text-green-700 border-green-300',
     'Finished': 'bg-gray-100 text-gray-700 border-gray-300',
     'Delayed': 'bg-yellow-100 text-yellow-700 border-yellow-300',
-    'Cancelled': 'bg-red-100 text-red-700 border-red-300'
+    'Cancelled': 'bg-red-100 text-red-700 border-red-300',
+    // Booking Status
+    'Paid': 'bg-green-100 text-green-700 border-green-300',
+    'Unpaid': 'bg-orange-100 text-orange-700 border-orange-300',
+    'Rescheduled': 'bg-purple-100 text-purple-700 border-purple-300'
   };
   return colors[status] || 'bg-gray-100 text-gray-700 border-gray-300';
 };
@@ -78,6 +98,10 @@ const formatDateTime = (datetime: string | undefined) => {
   });
 };
 
+const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+}
+
 const handleUpdate = () => {
   router.push(`/flight/${flightId}/edit`); 
 };
@@ -86,17 +110,24 @@ const handleBook = () => {
   router.push(`/bookings/create?flightId=${flightId}`);
 };
 
-const handleCancel = () => {
-  if (confirm('Are you sure you want to cancel this flight?')) {
-    toast.info('Cancel flight functionality not yet implemented.');
+const handleCancel = async () => {
+  if (confirm('Are you sure you want to cancel this flight? This action cannot be undone.')) {
+    try {
+        // FIX: Menggunakan method cancelFlightById sesuai store
+        await flightStore.cancelFlightById(flightId); 
+        toast.success('Flight cancelled successfully');
+        // toast success sudah ada di store
+    } catch (e) {
+        // error handling
+        toast.error('Failed to cancel flight');
+    }
   }
 };
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-sky-50">
-    <!-- Header -->
-    <div class="bg-white border-b border-gray-200 shadow-sm">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-sky-50 pb-10">
+    <div class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
       <div class="max-w-7xl mx-auto px-8 py-6">
         <div class="flex items-center gap-3">
           <button
@@ -112,7 +143,6 @@ const handleCancel = () => {
       </div>
     </div>
 
-    <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-32">
       <div class="text-center">
         <div class="text-7xl mb-4 animate-bounce">✈️</div>
@@ -121,7 +151,7 @@ const handleCancel = () => {
     </div>
 
     <div v-else-if="flight" class="max-w-7xl mx-auto px-8 py-8 space-y-6">
-      <!-- Flight Header Card -->
+      
       <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
         <div class="flex items-start justify-between mb-6">
           <div>
@@ -133,7 +163,6 @@ const handleCancel = () => {
           </span>
         </div>
 
-        <!-- Route Visualization -->
         <div class="grid grid-cols-3 gap-4 mb-6">
           <div class="text-center">
             <div class="text-4xl mb-2">🛫</div>
@@ -158,7 +187,6 @@ const handleCancel = () => {
           </div>
         </div>
 
-        <!-- Departure & Arrival -->
         <div class="grid grid-cols-2 gap-6 mb-6 pb-6 border-b border-gray-200">
           <div class="flex items-start gap-3">
             <div class="text-3xl">🛫</div>
@@ -177,7 +205,6 @@ const handleCancel = () => {
           </div>
         </div>
 
-        <!-- Flight Details -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <p class="text-xs text-gray-500 mb-1">Terminal</p>
@@ -198,7 +225,6 @@ const handleCancel = () => {
         </div>
       </div>
 
-      <!-- Aircraft Information -->
       <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
         <div class="flex items-center gap-2 mb-5">
           <div class="text-3xl">✈️</div>
@@ -225,7 +251,6 @@ const handleCancel = () => {
         </div>
       </div>
 
-      <!-- Flight Classes -->
       <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
         <div class="flex items-center gap-2 mb-3">
           <div class="w-1 h-6 bg-blue-600 rounded-full"></div>
@@ -246,7 +271,7 @@ const handleCancel = () => {
                   <h3 class="text-xl font-bold text-gray-900">{{ cls.classType }}</h3>
                 </div>
                 <div class="text-right">
-                  <p class="text-2xl font-bold text-blue-600">Rp {{ cls.price.toLocaleString('id-ID') }}</p>
+                  <p class="text-2xl font-bold text-blue-600">{{ formatCurrency(cls.price) }}</p>
                   <p class="text-xs text-gray-500">per seat</p>
                 </div>
               </div>
@@ -293,7 +318,89 @@ const handleCancel = () => {
         </div>
       </div>
 
-      <!-- Action Buttons -->
+      <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-1 h-6 bg-green-600 rounded-full"></div>
+          <h2 class="text-xl font-bold text-gray-900">Bookings & Passengers</h2>
+        </div>
+        <p class="text-sm text-gray-600 mb-6">List of all bookings and registered passengers</p>
+
+        <div class="overflow-hidden border border-gray-200 rounded-lg">
+          <div v-if="!flight.bookings || flight.bookings.length === 0" class="p-8 text-center text-gray-500">
+              <p class="text-4xl mb-2">📝</p>
+              <p>No bookings found for this flight.</p>
+          </div>
+
+          <div v-else class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                  <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
+                      <tr>
+                          <th class="px-6 py-3 font-semibold">Booking ID</th>
+                          <th class="px-6 py-3 font-semibold">Contact Email</th>
+                          <th class="px-6 py-3 font-semibold">Passengers</th>
+                          <th class="px-6 py-3 font-semibold">Status</th>
+                          <th class="px-6 py-3 font-semibold text-right">Action</th>
+                      </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                      <template v-for="booking in flight.bookings" :key="booking.id">
+                          <tr class="hover:bg-gray-50 transition-colors">
+                              <td class="px-6 py-4 font-medium text-gray-900">{{ booking.id }}</td>
+                              <td class="px-6 py-4 text-gray-600">{{ booking.contactEmail }}</td>
+                              <td class="px-6 py-4">
+                                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                      {{ booking.passengerCount }} pax
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4">
+                                  <span :class="['px-2 py-1 rounded text-xs font-bold border', getStatusColor(booking.status)]">
+                                      {{ booking.status }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 text-right">
+                                  <button 
+                                      @click="toggleBooking(booking.id)"
+                                      class="text-blue-600 hover:text-blue-800 font-medium text-xs"
+                                  >
+                                      {{ expandedBookings.has(booking.id) ? 'Hide Passengers' : 'View Passengers' }}
+                                  </button>
+                              </td>
+                          </tr>
+                          
+                          <tr v-if="expandedBookings.has(booking.id)" class="bg-gray-50">
+                              <td colspan="5" class="px-6 py-4">
+                                  <div class="border rounded-lg bg-white overflow-hidden">
+                                      <div class="px-4 py-2 bg-gray-100 border-b text-xs font-bold text-gray-500 uppercase">
+                                          Passenger List
+                                      </div>
+                                      <table class="w-full text-sm">
+                                          <thead class="text-gray-500">
+                                              <tr>
+                                                  <th class="px-4 py-2 text-left font-medium">Full Name</th>
+                                                  <th class="px-4 py-2 text-left font-medium">Seat Code</th>
+                                                  <th class="px-4 py-2 text-left font-medium">Gender</th>
+                                                  <th class="px-4 py-2 text-left font-medium">ID/Passport</th>
+                                              </tr>
+                                          </thead>
+                                          <tbody class="divide-y divide-gray-100">
+                                              <tr v-for="pax in booking.passengers" :key="pax.id">
+                                                  <td class="px-4 py-2 text-gray-900">{{ pax.fullName }}</td>
+                                                  <td class="px-4 py-2 font-mono text-blue-600 font-bold">{{ pax.seatCode || 'N/A' }}</td>
+                                                  <td class="px-4 py-2 text-gray-600">{{ pax.gender }}</td>
+                                                  <td class="px-4 py-2 text-gray-600">{{ pax.idPassport }}</td>
+                                              </tr>
+                                          </tbody>
+                                      </table>
+                                  </div>
+                              </td>
+                          </tr>
+                      </template>
+                  </tbody>
+              </table>
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
         <div class="flex items-center gap-4">
           <VButton
@@ -317,11 +424,11 @@ const handleCancel = () => {
           </VButton>
           
           <VButton
-            v-if="canUpdate"
+            v-if="canCancel"
             variant="secondary"
             icon="❌"
             @click="handleCancel"
-            class="flex-1"
+            class="flex-1 bg-red-50 text-red-700 hover:bg-red-100 border-red-200"
           >
             Cancel Flight
           </VButton>

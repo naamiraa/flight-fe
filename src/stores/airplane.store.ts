@@ -82,6 +82,16 @@ export const useAirplaneStore = defineStore('airplane', {
     async fetchAirplanes() {
       this.loading = true;
       this.error = null;
+
+
+      // === CEK TOKEN ===
+      const token = localStorage.getItem('token');
+      if (!token) {
+        // Kalau belum login, jangan fetch data. 
+        this.loading = false;
+        return;
+      }
+
       try {
         const params: any = {};
 
@@ -190,10 +200,20 @@ export const useAirplaneStore = defineStore('airplane', {
     },
 
 
+
+    
+
     async getAirplaneById(id: string) {
       this.loading = true;
       this.error = null;
       this.currentAirplane = null; 
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        this.loading = false;
+        return;
+      }
+
       try {
         const response = await axios.get<CommonResponseInterface<Airplane>>(`${API_BASE_URL}/airplanes/${id}`);
         this.currentAirplane = response.data.data;

@@ -36,7 +36,16 @@ const routes = [
     path: '/statistics/booking',
     name: 'booking-statistics',
     component: BookingStatisticsView 
-  }
+  },
+
+  // --- LOGIN SUCCESS (SSO CALLBACK) ---
+  // Ini akan nangkep /login-success, /login-success/auth, /login-success/auth/auth, dll
+  // soalnya kl pake biasa gbs
+  {
+    path: '/login-success/:pathMatch(.*)*', 
+    name: 'LoginSuccess',
+    component: () => import('../views/LoginSuccess.vue') 
+  },
 
 ];
 

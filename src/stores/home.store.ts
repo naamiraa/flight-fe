@@ -23,16 +23,23 @@ export const useHomeStore = defineStore("home", {
     async fetchDashboard() {
       this.loading = true;
       this.error = null;
+
+      // === CEK TOKEN ===
+      const token = localStorage.getItem('token');
+      if (!token) {
+        // Kalau ga ada token, ga usah lanjut
+        this.loading = false;
+        return; 
+      }
+
       try {
         const response = await axios.get<CommonResponseInterface<HomeResponse>>(BASE_URL);
         this.dashboard = response.data.data;
-
       } catch (err: any) {
         console.error("Error fetching dashboard:", err); 
         const message = err.response?.data?.message || err.message || "Failed to load dashboard data";
         this.error = message;
         toast.error(message); 
-
       } finally {
         this.loading = false;
       }

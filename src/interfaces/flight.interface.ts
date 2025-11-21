@@ -30,13 +30,32 @@ export interface Flight {
 }
 
 
+export interface PassengerSummary {
+  id: string;
+  fullName: string;
+  birthDate: string;
+  gender: string;
+  idPassport: string;
+  seatCode: string;
+}
+
+export interface BookingSummary {
+  id: string;
+  classType: string;
+  contactEmail: string;
+  status: string;
+  passengerCount: number;
+  passengers: PassengerSummary[];
+}
+
+
+
 export interface FlightDetail extends Flight {
   airplaneSeatCapacity: number;
   airplaneManufactureYear: number;
   classes: ClassFlightDetail[];
+  bookings: BookingSummary[]; 
 }
-
-
 
 
 export interface FlightResponse {
@@ -75,6 +94,3 @@ export interface FlightCreateRequest {
   facilities: string;
   classes: ClassFlightCreate[];
 }
-
-
-
