@@ -47,7 +47,7 @@ export interface BookingFilters {
   status: string;
   email: string;
   search: string;
-  showActiveOnly: boolean;
+  showInactive: boolean;
 }
 
 export interface BookingStats {

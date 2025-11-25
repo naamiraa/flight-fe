@@ -45,12 +45,11 @@ const { fetchAllPassengers } = passengerStore;
 
 const loading = computed(() => loadingBooking.value || loadingPassengers.value);
 
-const currentStep = ref(1); // Mulai dari step 1
+const currentStep = ref(1); 
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Cek email
 const phoneRegex = /^\+?[0-9]{10,15}$/; // Cek 10-15 digit angka
 
-// (Variabel duplikat 'selectedClassId' dihapus)
 const selectedDepartureClassId = ref<number | null>(null);
 const selectedReturnClassId = ref<number | null>(null);
 
@@ -235,31 +234,37 @@ const handleSubmit = async () => {
       }))
     };
   }
-  
-  // 3. Panggil API
+
   try {
-    const departureBooking = await createBooking(departureRequest);
-    
-    if (departureBooking && returnRequest) {
-      // Jika booking pergi sukses DAN ini round trip, book pulangnya
-      const returnBooking = await createBooking(returnRequest);
-      
-      if (returnBooking) {
-        toast.success("Successfully booked round trip!");
-        router.push('/bookings'); // Sukses 2-2nya
-      } else {
-        // Jika booking pulang GAGAL, booking pergi harus dibatalkan
-        toast.error("Failed to book return flight. Cancelling departure booking...");
-        await bookingStore.cancelBooking(departureBooking.id);
-      }
-    } else if (departureBooking) {
-      // Sukses (One-Way)
-      toast.success("Booking created successfully!");
-      router.push('/bookings');
+  const departureBooking = await createBooking(departureRequest);
+
+  if (departureBooking && returnRequest) {
+    const returnBooking = await createBooking(returnRequest);
+
+    if (returnBooking) {
+      toast.success("Successfully booked round trip!");
+      router.push({
+        name: 'detail-booking',
+        params: { id: departureBooking.id }
+      });
+      return;
+    } else {
+      toast.error("Failed to book return flight. Cancelling departure booking...");
+      await bookingStore.cancelBooking(departureBooking.id);
     }
-  } catch (e: any) {
-    toast.error(`An error occurred: ${e.message}`);
+
+  } else if (departureBooking) {
+    toast.success("Booking created successfully!");
+    router.push({
+      name: 'detail-booking',
+      params: { id: departureBooking.id }
+    });
   }
+
+} catch (e: any) {
+  toast.error(`An error occurred: ${e.message}`);
+}
+
 };
 
 const formatDateTime = (datetime: string) => {

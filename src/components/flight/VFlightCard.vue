@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import type { Flight } from '@/interfaces/flight.interface';
 import VButton from '@/components/common/VButton.vue';
-
 import type { PropType } from 'vue'; 
 
 interface Props {
-flight: Flight;
-selectable?: boolean;
-selected?: boolean;
+  flight: Flight;
+  selectable?: boolean;
+  selected?: boolean;
+  isBookable?: boolean;
+  isUpdatable?: boolean;
+  isCancelable?: boolean; 
 }
 
 const props = defineProps({
-  flight: { 
-          type: Object as PropType<Flight>, 
-          required: true 
-      },
+  flight: { type: Object as PropType<Flight>, required: true },
   selectable: { type: Boolean, default: false },
   selected: { type: Boolean, default: false },
   isBookable: { type: Boolean, default: false },
-  isUpdatable: { type: Boolean, default: false }
+  isUpdatable: { type: Boolean, default: false },
+  isCancelable: { type: Boolean, default: false }
 });
 
 const emit = defineEmits<{
@@ -49,14 +49,6 @@ const getStatusColor = (status: string) => {
   };
   return colors[status] || 'bg-gray-100 text-gray-700';
 };
-
-const handleBookOrSelect = () => {
-    if (props.selectable) {
-        emit('select', props.flight);
-    } else {
-        emit('book', props.flight);
-    }
-}
 </script>
 
 <template>
@@ -66,7 +58,6 @@ const handleBookOrSelect = () => {
       selected ? 'border-blue-500 shadow-lg' : 'border-gray-200 hover:border-blue-300 hover:shadow-md'
     ]"
   >
-    <!-- Header -->
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
         <div class="text-3xl">✈️</div>
@@ -80,7 +71,6 @@ const handleBookOrSelect = () => {
       </span>
     </div>
 
-    <!-- Route -->
     <div class="grid grid-cols-3 gap-4 mb-4">
       <div>
         <p class="text-2xl font-bold text-gray-900">{{ formatTime(flight.departureTime) }}</p>
@@ -105,7 +95,6 @@ const handleBookOrSelect = () => {
       </div>
     </div>
 
-    <!-- Details -->
     <div class="border-t border-gray-200 pt-4 mb-4">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
         <div>
@@ -127,7 +116,6 @@ const handleBookOrSelect = () => {
       </div>
     </div>
 
-    <!-- Classes -->
     <div class="border-t border-gray-200 pt-4 mb-4">
       <p class="text-xs font-semibold text-gray-600 mb-2">Available Classes</p>
       <div class="flex flex-wrap gap-2">
@@ -143,22 +131,15 @@ const handleBookOrSelect = () => {
       </div>
     </div>
 
-    <!-- Actions -->
     <div class="flex flex-wrap items-center gap-2 mt-2">
-      <!-- Common actions -->
-
+      
       <VButton
         variant="secondary"
         class="text-blue-600 hover:bg-blue-100"
         @click="emit('detail', flight.id)"
       >
-        <svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-        </svg>
         Detail
       </VButton>
-
 
       <VButton
         v-if="isUpdatable"
@@ -166,44 +147,32 @@ const handleBookOrSelect = () => {
         class="text-yellow-600 hover:bg-yellow-100"
         @click="emit('update', flight.id)"
       >
-        <svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-        </svg>
         Update
       </VButton>
 
-
-
-
       <VButton
-        v-if="flight.status !== 'Cancelled'"
-        type="button"
+        v-if="isCancelable"
         variant="secondary"
         class="text-red-600 hover:bg-red-100"
         @click="emit('cancel', flight.id)"
       >
-        <svg class="w-5 h-5 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
         Cancel
       </VButton>
 
-
-      <!-- Booking / Selection button -->
       <VButton
-        v-if="isBookable && !flight.isDeleted"
+        v-if="isBookable"
         variant="primary"
         icon="🎫"
         @click="selectable ? emit('select', flight) : emit('book', flight)"
-        >
+      >
         <template v-if="selectable">
-        {{ selected ? '✓ Selected' : 'Select Flight' }}
+          {{ selected ? '✓ Selected' : 'Select Flight' }}
         </template>
         <template v-else>
-        Book Flight
+          Book Flight
         </template>
       </VButton>
-    </div>
 
+    </div>
   </div>
 </template>

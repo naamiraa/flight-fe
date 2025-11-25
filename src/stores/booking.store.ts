@@ -36,7 +36,7 @@ export const useBookingStore = defineStore('booking', {
       status: '',
       email: '',
       search: '',
-      showActiveOnly: true
+      showInactive: false
     } as BookingFilters,
     stats: {
       totalBookings: 0,
@@ -57,7 +57,7 @@ export const useBookingStore = defineStore('booking', {
       try {
         const params: any = {
           search: this.filters.search || undefined,
-          // isDeleted: this.filters.showInactive || undefined
+          isDeleted: this.filters.showInactive || undefined
         };
         if (this.filters.flightNumber) params.flightNumber = this.filters.flightNumber;
         if (this.filters.email) params.email = this.filters.email;
@@ -65,7 +65,7 @@ export const useBookingStore = defineStore('booking', {
           const statusMap: any = { 'Unpaid': 1, 'Paid': 2, 'Cancelled': 3, 'Rescheduled': 4 };
           params.status = statusMap[this.filters.status];
         }
-        params.isDeleted = this.filters.showActiveOnly ? false : undefined;
+        // params.isDeleted = this.filters.showActiveOnly ? false : undefined;
 
         const response = await axios.get(`${API_BASE_URL}/bookings/all`, { params });
         this.bookings = response.data.data;
@@ -220,7 +220,7 @@ export const useBookingStore = defineStore('booking', {
         status: '',
         email: '',
         search: '',
-        showActiveOnly: false
+        showInactive: false
       };
 
     },

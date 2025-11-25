@@ -89,10 +89,11 @@ const handleSubmit = async () => {
     return;
   }
 
-  const success = await flightStore.createFlight(formData);
+  const id = await flightStore.createFlight(formData); 
 
-  if (success) {
-    router.push('/flight/all');
+  if (id) {
+    toast.success("Flight created successfully!");
+    router.push(`/flight/${id}`);  
   }
 };
 

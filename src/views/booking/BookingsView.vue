@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { onMounted, ref, computed, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import { useBookingStore } from '@/stores/booking.store.ts';
 import VButton from '@/components/common/VButton.vue';
 import VInput from '@/components/common/VInput.vue';
@@ -14,8 +14,21 @@ import { storeToRefs } from 'pinia';
 import type { Booking } from '@/interfaces/booking.interface';
 import VCancelBookingModal from '@/components/booking/VCancelBookingModal.vue';
 
+
+import { useFlightStore } from "@/stores/flight.store"; 
+import { useAuthStore } from "@/stores/auth.store";   
+import VFlightReminderList from "@/components/flight/VFlightReminderList.vue"; 
+
 const router = useRouter();
 const bookingStore = useBookingStore();
+
+const flightStore = useFlightStore(); 
+const authStore = useAuthStore();    
+
+const route = useRoute(); 
+
+
+const isCustomer = computed(() => authStore.user?.role === 'Customer');
 
 const { loadingAction } = storeToRefs(bookingStore);
 
@@ -23,9 +36,45 @@ const showCancelModal = ref(false);
 const selectedBooking = ref<Booking | null>(null);
 
 
-onMounted(() => {
-  bookingStore.fetchBookings();
+const isAdmin = computed(() => {
+  const role = authStore.user?.role;
+  return role === 'Superadmin' || role === 'FlightAirline';
 });
+
+
+const loadDataFromUrl = () => {
+  bookingStore.resetFilters(); 
+
+  const flightNumberQuery = route.query.flightNumber as string;
+  if (flightNumberQuery) {
+    bookingStore.filters.flightNumber = flightNumberQuery;
+  }
+
+  const searchQuery = route.query.search as string;
+  if (searchQuery) {
+    bookingStore.filters.search = searchQuery;
+  }
+
+  bookingStore.fetchBookings();
+};
+
+
+onMounted(() => {
+  loadDataFromUrl();
+  
+  // Fetch Reminder (Khusus Customer)
+  if (isCustomer.value) {
+    flightStore.fetchReminders();
+  }
+});
+
+// Watcher: Kalau URL berubah (misal diklik dari Reminder), jalankan loadDataFromUrl lagi
+watch(
+  () => route.query, 
+  () => {
+    loadDataFromUrl();
+  }
+);
 
 const handleDetail = (id: string) => {
   router.push(`/bookings/${id}`);
@@ -75,8 +124,8 @@ const handleViewStatistics = () => {
           </div>
           
           <div class="flex items-center gap-4">
-            <!-- Statistics -->
-            <div class="flex items-center gap-6 px-6 py-3 bg-gray-50 rounded-lg border border-gray-200">
+            
+            <div v-if="isAdmin" class="flex items-center gap-6 px-6 py-3 bg-gray-50 rounded-lg border border-gray-200">
               <div class="text-center">
                 <p class="text-xs text-gray-500 mb-1">Total Bookings</p>
                 <p class="text-2xl font-bold text-gray-900">{{ bookingStore.stats.totalBookings }}</p>
@@ -94,6 +143,7 @@ const handleViewStatistics = () => {
             </div>
             
             <VButton
+              v-if="isAdmin"
               variant="secondary"
               icon="📊"
               @click="handleViewStatistics"
@@ -144,8 +194,9 @@ const handleViewStatistics = () => {
             
             <div class="flex items-center">
               <VToggle
-                v-model="bookingStore.filters.showActiveOnly"
-                label="Active Only"
+                v-if="isAdmin" 
+                v-model="bookingStore.filters.showInactive"
+                label="Show Inactive"
               />
             </div>
           </div>
@@ -215,6 +266,17 @@ const handleViewStatistics = () => {
         @close="showCancelModal = false"
         @confirm="confirmCancel"
       />
+
+      
+    <!-- REMINDER SECTION -->
+    <div v-if="isCustomer" class="max-w-7xl mx-auto px-6 pb-12">
+      <VFlightReminderList 
+        :reminders="flightStore.reminders" 
+        :loading="flightStore.loadingReminders"
+        role="Customer"
+      />
+    </div>
+
 
       <!-- Info Banner -->
       <section class="mt-8">

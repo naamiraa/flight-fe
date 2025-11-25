@@ -1,17 +1,30 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router';
-import { computed } from 'vue';
+import { computed } from 'vue'; // Pastikan computed di-import
 import { useAuthStore } from '@/stores/auth.store'; 
 
 const route = useRoute();
 const authStore = useAuthStore();
 
-const navItems = [
-  { name: 'Home', path: '/'},
-  { name: 'Airplanes', path: '/airplanes'},
-  { name: 'Flights', path: '/flight/all' },
-  { name: 'Flight Bookings', path: '/bookings' }
-];
+const navItems = computed(() => {
+  const userRole = authStore.user?.role; // Ambil role dari store
+
+  const items = [
+    { name: 'Flights', path: '/flight/all' },
+    { name: 'Flight Bookings', path: '/bookings' },
+    { name: 'Bills', path: '/bills' }
+  ];
+
+
+  if (userRole === 'Superadmin' || userRole === 'FlightAirline') {
+    items.unshift(
+      { name: 'Home', path: '/'},
+      { name: 'Airplanes', path: '/airplanes'}
+    );
+  }
+
+  return items;
+});
 
 const isActive = (path: string) => {
   return route.path === path;
@@ -48,9 +61,8 @@ const isActive = (path: string) => {
             
             <template v-if="authStore.token">
               <span class="text-sm font-medium text-blue-100 hidden md:block">
-                <!-- Tampilkan Nama User (atau Username kalau nama kosong) -->
-                Hello, {{ authStore.user?.name || authStore.user?.username || 'User' }}!
-              </span>
+                Hello, {{ authStore.user?.name || 'User' }} 
+                </span>
               <button 
                 @click="authStore.logout"
                 class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-md hover:shadow-lg"

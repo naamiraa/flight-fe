@@ -2,6 +2,11 @@
 export interface FlightRevenueChartItem {
   flightId: string;
   totalRevenue: number;
+  airlineName: string;
+  originAirportCode: string
+  destinationAirportCode: string
+  totalBookings: number
+
 }
 
 // Interface untuk seluruh response dari API

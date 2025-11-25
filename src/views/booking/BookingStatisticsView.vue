@@ -59,6 +59,17 @@ const handleRefresh = () => {
   store.fetchBookingStats(selectedMonth.value, selectedYear.value);
 };
 
+// Format Currency Helper
+const formatCurrency = (val: number) => {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(val);
+};
+
+// Calculate Average Helper
+const calculateAvg = (revenue: number, count: number) => {
+  if (!count || count === 0) return formatCurrency(0);
+  return formatCurrency(revenue / count);
+};
+
 const chartData = computed(() => {
   if (!stats.value?.revenueChartData) {
     return { labels: [], datasets: [] };
@@ -154,12 +165,12 @@ const chartOptions = ref({
           </div>
           <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
             <p class="text-sm text-gray-600 mb-1">Total Revenue</p>
-            <p class="text-4xl font-bold text-blue-600">Rp {{ stats.totalRevenue.toLocaleString('id-ID') }}</p>
+            <p class="text-4xl font-bold text-blue-600">{{ formatCurrency(stats.totalRevenue) }}</p>
             <p class="text-xs text-gray-500 mt-2">Potential earnings (Paid + Unpaid)</p>
           </div>
           <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
             <p class="text-sm text-gray-600 mb-1">Top Performer</p>
-            <p class="text-4xl font-bold text-gray-900">{{ stats.topPerformingFlight }}</p>
+            <p class="text-4xl font-bold text-gray-900 truncate">{{ stats.topPerformingFlight }}</p>
             <p class="text-xs text-gray-500 mt-2">By booking count</p>
           </div>
         </div>
@@ -201,6 +212,49 @@ const chartOptions = ref({
             </div>
           </div>
         </div>
+
+        <!-- DETAILED STATISTICS TABLE -->
+        <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
+          <div class="flex items-center gap-2 mb-6">
+            <div class="w-1 h-6 bg-blue-600 rounded-full"></div>
+            <h2 class="text-xl font-bold text-gray-900">Detailed Statistics</h2>
+          </div>
+          
+          <div class="overflow-x-auto rounded-lg border border-gray-200">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-600 font-semibold text-xs uppercase">
+                <tr>
+                  <th class="p-4">Flight ID</th>
+                  <th class="p-4">Airline</th>
+                  <th class="p-4">Route</th>
+                  <th class="p-4 text-right">Bookings</th>
+                  <th class="p-4 text-right">Total Revenue</th>
+                  <th class="p-4 text-right">Avg. per Booking</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm text-slate-700 divide-y divide-slate-200">
+                <tr v-for="item in stats.revenueChartData" :key="item.flightId" class="hover:bg-slate-50">
+                  <td class="p-4 font-mono font-bold text-blue-600">{{ item.flightId }}</td>
+                  <td class="p-4 font-medium">{{ item.airlineName }}</td>
+                  <td class="p-4">
+                    <span class="bg-slate-100 px-2 py-1 rounded font-mono text-xs border border-slate-200">
+                      {{ item.originAirportCode }} → {{ item.destinationAirportCode }}
+                    </span>
+                  </td>
+                  <td class="p-4 text-right font-bold">{{ item.totalBookings }}</td>
+                  <td class="p-4 text-right font-bold text-green-600">{{ formatCurrency(item.totalRevenue) }}</td>
+                  <td class="p-4 text-right text-slate-500">
+                    {{ calculateAvg(item.totalRevenue, item.totalBookings) }}
+                  </td>
+                </tr>
+                <tr v-if="stats.revenueChartData.length === 0">
+                  <td colspan="6" class="p-8 text-center text-gray-500">No detailed data available.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>

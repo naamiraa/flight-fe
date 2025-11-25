@@ -12,6 +12,8 @@ import CreateBookingView from '@/views/booking/CreateBookingView.vue';
 import BookingDetailView from '@/views/booking/BookingDetailView.vue';
 import BookingEditView from '@/views/booking/BookingEditView.vue';
 import BookingStatisticsView from '@/views/booking/BookingStatisticsView.vue';
+import BillListView from '@/views/bill/BillListView.vue';
+import BillDetailView from '@/views/bill/BillDetailView.vue';
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -46,6 +48,12 @@ const routes = [
     name: 'LoginSuccess',
     component: () => import('../views/LoginSuccess.vue') 
   },
+
+
+  { path: '/bills', name: 'bill', component: BillListView },
+
+  { path: '/bills/:id', name: 'detail-bill', component: BillDetailView }, 
+
 
 ];
 

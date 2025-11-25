@@ -71,7 +71,7 @@ export interface FlightFilters {
   airline: string;
   status: string;
   search: string;
-  showActiveOnly: boolean;
+  showInactive: boolean;
 }
 
 export interface TripMode {
@@ -93,4 +93,17 @@ export interface FlightCreateRequest {
   baggageAllowance: number;
   facilities: string;
   classes: ClassFlightCreate[];
+}
+
+
+export interface FlightReminder {
+  flightNumber: string;
+  airline: string;
+  origin: string;
+  destination: string;
+  departureTime: string; 
+  remainingTime: string;
+  status: string;
+  totalPaidBookings: number;
+  totalUnpaidBookings: number;
 }

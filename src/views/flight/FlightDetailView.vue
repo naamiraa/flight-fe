@@ -6,6 +6,7 @@ import VSeatMap from '@/components/flight/VSeatMap.vue';
 import { toast } from 'vue-sonner';
 
 import { useFlightStore } from '@/stores/flight.store';
+import { useAuthStore } from '@/stores/auth.store'; 
 import { storeToRefs } from 'pinia';
 
 const router = useRouter();
@@ -13,29 +14,38 @@ const route = useRoute();
 const flightId = route.params.id as string;
 
 const flightStore = useFlightStore();
+const authStore = useAuthStore();
 
-// GET reactive state from the store
 const { loading, currentFlight: flight, error } = storeToRefs(flightStore);
 
 const expandedClasses = ref<Set<number>>(new Set());
-const expandedBookings = ref<Set<string>>(new Set()); // State untuk toggle passenger list
+const expandedBookings = ref<Set<string>>(new Set()); 
+
+
+const isAdmin = computed(() => {
+  const role = authStore.user?.role;
+  return role === 'Superadmin' || role === 'FlightAirline';
+});
 
 const canUpdate = computed(() => {
-  return flight.value &&
+  return isAdmin.value && 
+         flight.value &&
          (flight.value.status === 'Scheduled' || flight.value.status === 'Delayed') &&
          !flight.value.isDeleted;
 });
 
-const canBook = computed(() => {
-  return flight.value &&
-         flight.value.status === 'Scheduled' &&
-         !flight.value.isDeleted;
-});
-
 const canCancel = computed(() => {
-    return flight.value && 
+    return isAdmin.value && 
+           flight.value && 
            (flight.value.status === 'Scheduled' || flight.value.status === 'Delayed') &&
            !flight.value.isDeleted;
+});
+
+const canBook = computed(() => {
+  return !isAdmin.value && 
+         flight.value &&
+         flight.value.status === 'Scheduled' &&
+         !flight.value.isDeleted;
 });
 
 onMounted(async () => {
@@ -52,7 +62,6 @@ onMounted(async () => {
   }
 });
 
-// --- Methods ---
 
 const toggleSeatMap = (classId: number) => {
   if (expandedClasses.value.has(classId)) {
@@ -318,7 +327,7 @@ const handleCancel = async () => {
         </div>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
+      <div v-if="isAdmin" class="bg-white rounded-xl shadow-sm border-2 border-gray-200 p-6">
         <div class="flex items-center gap-2 mb-3">
           <div class="w-1 h-6 bg-green-600 rounded-full"></div>
           <h2 class="text-xl font-bold text-gray-900">Bookings & Passengers</h2>
@@ -416,7 +425,6 @@ const handleCancel = async () => {
           <VButton
             v-if="canBook"
             variant="primary"
-            icon="🎫"
             @click="handleBook"
             class="flex-1"
           >
@@ -436,7 +444,7 @@ const handleCancel = async () => {
         
         <div v-if="flight.status === 'Finished'" class="mt-4 bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
           <p class="text-sm text-gray-600">
-            ℹ️ This flight has been completed and cannot be modified
+            ℹ️ This flight has been completed
           </p>
         </div>
       </div>

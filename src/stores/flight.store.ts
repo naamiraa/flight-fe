@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import type { Flight, FlightFilters, TripMode, FlightCreateRequest, FlightDetail } from '@/interfaces/flight.interface';
+import type { Flight, FlightFilters, TripMode, FlightCreateRequest, FlightDetail, FlightReminder } from '@/interfaces/flight.interface';
 import type { Airport } from '@/interfaces/airport.interface';
 import { toast } from 'vue-sonner';
 import axios from 'axios';
@@ -28,12 +28,14 @@ export const useFlightStore = defineStore('flight', {
       airline: '',
       status: '',
       search: '',
-      // showInactive: false
-      showActiveOnly: true,
+      showInactive: false,
+      // showActiveOnly: true,
     } as FlightFilters,
     airports: [] as Airport[],
     currentFlight: null as FlightDetail | null,
     loading: false,
+    reminders: [] as FlightReminder[],
+    loadingReminders: false, 
   }),
 
 
@@ -92,8 +94,7 @@ export const useFlightStore = defineStore('flight', {
               .includes(state.filters.search.toLowerCase())
         );
       }
-      if (state.filters.showActiveOnly) {
-        // toggle ON (true), tampilkan HANYA yang aktif
+      if (!state.filters.showInactive) {
         list = list.filter(flight => !flight.isDeleted);
       }
       return list;
@@ -136,14 +137,14 @@ export const useFlightStore = defineStore('flight', {
       try {
         const params: any = overrideParams || {
           search: this.filters.search || undefined,
-          // isDeleted: this.filters.showInactive || undefined,
+          isDeleted: this.filters.showInactive || undefined,
         };
 
         if (!overrideParams) {
           if (this.filters.origin) params.origin = this.filters.origin.split(' - ')[0];
           if (this.filters.destination)
             params.destination = this.filters.destination.split(' - ')[0];
-            params.isDeleted = this.filters.showActiveOnly ? false : undefined;
+            // params.isDeleted = this.filters.showActiveOnly ? false : undefined;
         }
 
         const response = await axios.get<CommonResponseInterface<Flight[]>>(`${API_BASE_URL}/flights/all`, { params });
@@ -178,30 +179,37 @@ export const useFlightStore = defineStore('flight', {
       }
     },
 
-    async createFlight(payload: FlightCreateRequest): Promise<boolean> {
+
+    async createFlight(payload: FlightCreateRequest): Promise<string | null> {
       this.loading = true;
       this.error = null;
+
       try {
-        await axios.post(`${API_BASE_URL}/flights/create`, payload);
-        toast.success('Flight created successfully!');
-        return true;
+        const res = await axios.post(`${API_BASE_URL}/flights/create`, payload);
+
+        const id = res.data?.data?.id; // AMBIL ID DARI BACKEND
+
+        if (!id) {
+          toast.error("Flight created but no ID returned");
+          return null;
+        }
+
+        toast.success("Flight created successfully!");
+        return id;
 
       } catch (err: any) {
-        console.error(err);
-        let message = 'Failed to create flight';
-        if (err.response && err.response.data && err.response.data.message) {
-          message = err.response.data.message;
-        } else if (err.message) {
-          message = err.message;
-        }
-        
+        let message = err.response?.data?.message || err.message || "Failed to create flight";
         this.error = message;
         toast.error(message);
-        return false;
+        return null;
+
       } finally {
         this.loading = false;
       }
     },
+
+
+    
 
     async fetchFlightById(id: string) {
       this.loading = true;
@@ -296,7 +304,7 @@ export const useFlightStore = defineStore('flight', {
         airline: '',
         status: '',
         search: '',
-        showActiveOnly: false
+        showInactive: false
       };
     },
 
@@ -316,6 +324,28 @@ export const useFlightStore = defineStore('flight', {
       this.tripMode.returnFlight = null;
       this.currentView = 'departure';
       this.returnFlights = [];
+    },
+
+    async fetchReminders(interval: number = 3) {
+      this.loadingReminders = true;
+      const token = localStorage.getItem('token');
+      if (!token) { 
+        this.loadingReminders = false; 
+        return; 
+      }
+
+      try {
+        // Endpoint Backend: /flights/reminder?interval=X
+        const response = await axios.get<CommonResponseInterface<FlightReminder[]>>(
+          `${API_BASE_URL}/flights/reminder`, 
+          { params: { interval } }
+        );
+        this.reminders = response.data.data;
+      } catch (err: any) {
+        console.error("Failed to fetch reminders", err);
+      } finally {
+        this.loadingReminders = false;
+      }
     },
   },
 });

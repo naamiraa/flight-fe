@@ -5,19 +5,40 @@ import VStatCard from "@/components/home/VStatCard.vue";
 import VActionCard from "@/components/home/VActionCard.vue";
 import VButton from "@/components/common/VButton.vue";
 
+import { useFlightStore } from "@/stores/flight.store"; 
+import { useAuthStore } from "@/stores/auth.store"; 
+
+import VFlightReminderList from "@/components/flight/VFlightReminderList.vue"; 
+
+
 const homeStore = useHomeStore();
+const flightStore = useFlightStore();
+const authStore = useAuthStore();
 
 const lastUpdated = computed(() => {
   if (!homeStore.dashboard?.lastUpdated) return 'Just now';
   return homeStore.dashboard.lastUpdated;
 });
 
+const userRole = computed(() => authStore.user?.role || '');
+const isAdminOrAirline = computed(() => 
+  ['Superadmin', 'FlightAirline'].includes(userRole.value)
+);
+
+
 onMounted(() => {
   homeStore.fetchDashboard();
+
+    if (isAdminOrAirline.value) {
+    flightStore.fetchReminders();
+  }
 });
 
 const handleRefresh = () => {
   homeStore.fetchDashboard();
+  if (isAdminOrAirline.value) {
+    flightStore.fetchReminders();
+  }
 };
 </script>
 
@@ -159,6 +180,16 @@ const handleRefresh = () => {
               />
             </div>
           </div>
+        </section>
+
+        <!-- REMINDER SECTION -->
+        <section v-if="isAdminOrAirline">
+          <VFlightReminderList 
+            :reminders="flightStore.reminders" 
+            :loading="flightStore.loadingReminders"
+            :role="userRole"
+            
+          />
         </section>
 
         <!-- Info Banner -->

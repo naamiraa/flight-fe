@@ -49,6 +49,7 @@ export const useAuthStore = defineStore('auth', {
         const payload = this.parseJwt(token);
         if (payload) {
           this.user = {
+            id: payload.id,
             username: payload.sub, 
             role: payload.role,
             email: payload.email,
@@ -68,6 +69,7 @@ export const useAuthStore = defineStore('auth', {
       window.location.href = `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`;
     },
 
+
     // exchange token
     async exchangeToken(ott: string) {
       this.loading = true;
@@ -83,6 +85,18 @@ export const useAuthStore = defineStore('auth', {
             // SIMPAN TOKEN
             this.token = data.token;
             localStorage.setItem('token', data.token);
+
+            // DECODE & SET USER STATE
+            const jwtPayload = this.parseJwt(data.token);
+            if (jwtPayload) {
+                this.user = {
+                  id: jwtPayload.id,
+                    username: jwtPayload.sub, 
+                    role: jwtPayload.role,
+                    email: jwtPayload.email,
+                    name: jwtPayload.name || jwtPayload.sub
+                };
+            }
             
             toast.success("Login Berhasil!");
             return true; 

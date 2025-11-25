@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useFlightStore } from '@/stores/flight.store';
 import VButton from '@/components/common/VButton.vue';
@@ -9,19 +9,37 @@ import VToggle from '@/components/common/VToggle.vue';
 import VFlightCard from '@/components/flight/VFlightCard.vue';
 import VEmptyState from '@/components/airplane/VEmptyState.vue';
 
+import { useAuthStore } from '@/stores/auth.store';
+
 import VCancelFlightModal from '@/components/flight/VCancelFlightModal.vue';
-// import VSuccessCancelModal from '@/components/flight/VSuccessCancelModal.vue';
 
 
 const showCancelModal = ref(false);
 const showSuccessModal = ref(false);
 const selectedFlight = ref<any>(null);
 
+const authStore = useAuthStore();
+
 
 const router = useRouter();
 const flightStore = useFlightStore();
 
+const isAdmin = computed(() => {
+  const role = authStore.user?.role;
+  return role === 'Superadmin' || role === 'FlightAirline';
+});
+
+const canSeeInactiveFilter = computed(() => {
+  const role = authStore.user?.role;
+  return role === 'Superadmin' || role === 'FlightAirline';
+});
+
+const isCustomer = computed(() => {
+  return !isAdmin.value;
+});
+
 onMounted(() => {
+  flightStore.filters.showInactive = false;
   flightStore.fetchFlights();
 });
 
@@ -92,7 +110,6 @@ const isFlightSelected = (flightId: string) => {
 
 <template>
   <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-sky-50">
-    <!-- Header -->
     <div class="bg-white border-b border-gray-200 shadow-sm">
       <div class="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
         <div>
@@ -101,10 +118,16 @@ const isFlightSelected = (flightId: string) => {
           </h1>
           <p class="text-gray-600">Search and manage all flights</p>
         </div>
-        <VButton variant="primary" icon="➕" @click="handleCreateFlight">
+        
+        <VButton 
+          v-if="isAdmin" 
+          variant="primary" 
+          icon="➕" 
+          @click="handleCreateFlight"
+        >
           Create Flight
         </VButton>
-      </div>
+        </div>
     </div>
 
     <div class="max-w-7xl mx-auto px-8 py-8">
@@ -241,8 +264,9 @@ const isFlightSelected = (flightId: string) => {
 
             <div class="flex items-center">
               <VToggle
-                v-model="flightStore.filters.showActiveOnly"
-                label="Show Active Only"
+                v-if="canSeeInactiveFilter"
+                v-model="flightStore.filters.showInactive"
+                label="Show Inactive"
               />
             </div>
           </div>
@@ -324,11 +348,14 @@ const isFlightSelected = (flightId: string) => {
               v-for="flight in flightStore.filteredFlights"
               :key="flight.id"
               :flight="flight"
+              
               :selectable="flightStore.tripMode.type === 'round-trip'"
               :selected="isFlightSelected(flight.id)"
 
-              :is-updatable="flight.status === 'Scheduled' || flight.status === 'Delayed'"
-              :is-bookable="flight.status === 'Scheduled'"
+              :is-updatable="isAdmin && (flight.status === 'Scheduled' || flight.status === 'Delayed') && !flight.isDeleted"
+              :is-cancelable="isAdmin && flight.status !== 'Cancelled' && !flight.isDeleted"
+              
+              :is-bookable="isCustomer && flight.status === 'Scheduled' && !flight.isDeleted"
 
               @detail="handleDetail"
               @update="handleUpdate"
