@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref, computed, watch } from 'vue'; // Tambah watch
 import { useRoute, useRouter } from 'vue-router';
 import { useBillStore } from '@/stores/bill.store';
 import { useAuthStore } from '@/stores/auth.store';
+import { useLoyaltyStore } from '@/stores/loyalty.store'; // <--- Import Store Baru
 
 const route = useRoute();
 const router = useRouter();
 const billStore = useBillStore();
 const authStore = useAuthStore();
+
+const loyaltyStore = useLoyaltyStore();
 
 const billId = route.params.id as string;
 const showPayModal = ref(false);
@@ -17,8 +20,31 @@ onMounted(() => {
   billStore.fetchBillById(billId);
 });
 
+watch(showPayModal, (newVal) => {
+  if (newVal) {
+    loyaltyStore.fetchMyCoupons();
+  }
+});
+
 const bill = computed(() => billStore.currentBill);
 const isCustomer = computed(() => authStore.user?.role === 'Customer');
+
+const myCoupons = computed(() => loyaltyStore.availableCoupons);
+
+const selectedCoupon = computed(() => {
+  return myCoupons.value.find(c => c.couponCode === couponCode.value);
+});
+
+const finalAmountToPay = computed(() => {
+  const original = bill.value?.amount || 0;
+  if (!selectedCoupon.value) return original;
+  
+  // Hitung diskon di frontend buat display doang
+  const discount = (original * selectedCoupon.value.percentOff) / 100;
+  return original - discount;
+});
+
+
 
 const formatCurrency = (val: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(val);
 const formatDate = (datetime: string | undefined) => { 
@@ -176,16 +202,57 @@ const handlePayment = async () => {
 
         <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl mb-5">
           <p class="text-gray-700 text-sm mb-1">Amount to Pay:</p>
-          <p class="text-2xl font-bold text-gray-900">{{ formatCurrency(bill?.amount ?? 0) }}</p>
+          
+          <div v-if="selectedCoupon">
+             <span class="text-gray-500 line-through text-sm mr-2">
+                {{ formatCurrency(bill?.amount ?? 0) }}
+             </span>
+             <span class="text-2xl font-bold text-green-700">
+                {{ formatCurrency(finalAmountToPay) }}
+             </span>
+             <p class="text-xs text-green-600 mt-1">
+                Discount applied: {{ selectedCoupon.percentOff }}%
+             </p>
+          </div>
+
+          <div v-else>
+             <p class="text-2xl font-bold text-gray-900">
+                {{ formatCurrency(bill?.amount ?? 0) }}
+             </p>
+          </div>
         </div>
 
         <!-- Coupon -->
-        <label class="block font-semibold text-gray-800 mb-2">Coupon Code</label>
-        <input
-          v-model="couponCode"
-          class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-6 text-gray-800"
-          placeholder="DISKON10"
-        />
+        <label class="block font-semibold text-gray-800 mb-2">Use Coupon</label>
+        
+        <div v-if="loyaltyStore.loading" class="text-sm text-gray-500 mb-4">
+           Loading your coupons...
+        </div>
+
+        <div v-else>
+            <select
+              v-model="couponCode"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-2 text-gray-800 bg-white"
+            >
+              <option value="">No Coupon Selected</option>
+              
+              <option 
+                v-for="coupon in myCoupons" 
+                :key="coupon.couponId" 
+                :value="coupon.couponCode"
+              >
+                {{ coupon.couponName }} ({{ coupon.percentOff }}% Off) - [{{ coupon.couponCode }}]
+              </option>
+            </select>
+
+            <p v-if="myCoupons.length === 0" class="text-xs text-orange-500 mb-4">
+              You don't have any active coupons.
+            </p>
+            
+            <p v-if="couponCode" class="text-sm text-green-600 mb-6 font-medium">
+               Coupon selected! Discount will be applied.
+            </p>
+        </div>
 
         <div class="flex justify-end gap-3 border-t pt-5">
           <button 
