@@ -95,6 +95,7 @@ const viewDetail = (id: string) => {
                 <option value="FLIGHT">Flight</option>
                 <option value="ACCOMMODATION">Accommodation</option>
                 <option value="INSURANCE">Insurance</option>
+                <option value="VEHICLE_RENTAL">Vehicle Rental</option>
                 <!-- Tambah service lain -->
               </select>
             </div>
@@ -132,14 +133,12 @@ const viewDetail = (id: string) => {
           <p class="text-slate-500 font-medium">Tidak ada tagihan ditemukan.</p>
         </div>
 
-        <!-- === TABLE === -->
         <div v-else class="overflow-x-auto rounded-lg border border-slate-200">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-100 text-slate-600 font-semibold text-xs uppercase">
               <tr>
                 <th class="p-4">ID Tagihan</th>
                 
-                <!-- Kolom Customer ID (Disembunyikan utk Customer) -->
                 <th v-if="!isCustomer" class="p-4">Pelanggan</th>
                 
                 <th class="p-4">Layanan</th>

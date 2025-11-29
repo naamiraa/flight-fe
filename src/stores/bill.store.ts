@@ -5,7 +5,7 @@ import type { Bill, BillFilters, PayBillRequest } from '@/interfaces/bill.interf
 import { useAuthStore } from './auth.store';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081/api';
 
 export const useBillStore = defineStore('bill', {
   state: () => ({
@@ -57,6 +57,7 @@ export const useBillStore = defineStore('bill', {
           let serviceName = '';
           if (userRole === 'FlightAirline') serviceName = 'FLIGHT';
           if (userRole === 'AccomodationOwner') serviceName = 'ACCOMMODATION';
+          if (userRole === 'RentalVendor') serviceName = 'VEHICLE_RENTAL';
           // ... service lain
           
           if (serviceName) {
