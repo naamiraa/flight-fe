@@ -26,10 +26,15 @@ docker-push:
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
-    - docker build --build-arg VITE_API_URL=$VITE_API_URL -t $DOCKER_IMAGE_NAME:$IMAGE_TAG .
+    - docker build \
+      --build-arg VITE_API_URL=$VITE_API_URL \
+      --build-arg VITE_AUTH_API_URL=$VITE_AUTH_API_URL \        
+      --build-arg VITE_AUTH_FE_LOGIN_URL=$VITE_AUTH_FE_LOGIN_URL \
+      --build-arg VITE_FE_BASE_URL=$VITE_FE_BASE_URL \            
+      -t $DOCKER_IMAGE_NAME:$IMAGE_TAG .
     - docker push $DOCKER_IMAGE_NAME:$IMAGE_TAG
   only:
-    - feat/praktikum-9
+    - feat/bill-service
     
 
 deploy:
@@ -42,17 +47,20 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
   script:
-    - sed "s|REPLACE_ME_TAG|$IMAGE_TAG|g" k8s/deployment.yaml > deployment.yaml
+      - cp k8s/deployment.yaml deployment.yaml
+      - sed -i "s|REPLACE_ME_TAG|$IMAGE_TAG|g" deployment.yaml
+      - echo "Uploading to EC2..."
+      
+      - ssh $EC2_USER@$EC2_HOST "mkdir -p ~/app/k8s/flight-fe"
+      - scp deployment.yaml k8s/service.yaml k8s/ingress.yaml $EC2_USER@$EC2_HOST:~/app/k8s/flight-fe/
 
-    - ssh $EC2_USER@$EC2_HOST "mkdir -p ~/app/k8s"
-    - scp deployment.yaml $EC2_USER@$EC2_HOST:~/app/k8s/deployment.yaml
-    - scp k8s/service.yaml $EC2_USER@$EC2_HOST:~/app/k8s/service.yaml
-    - scp k8s/ingress.yaml $EC2_USER@$EC2_HOST:~/app/k8s/ingress.yaml
+      - |
+        ssh $EC2_USER@$EC2_HOST "
+          sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl apply -f ~/app/k8s/flight-fe/ &&
+          sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl rollout status deployment/flight-fe -n default
+        "
 
-    - ssh $EC2_USER@$EC2_HOST "sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl apply -f ~/app/k8s/deployment.yaml"
-    - ssh $EC2_USER@$EC2_HOST "sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl apply -f ~/app/k8s/service.yaml"
-    - ssh $EC2_USER@$EC2_HOST "sudo KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl apply -f ~/app/k8s/ingress.yaml"
   only:
-    - feat/praktikum-9
+      - feat/bill-service
 
     

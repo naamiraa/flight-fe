@@ -2,8 +2,9 @@ import axios from "axios";
 import { defineStore } from "pinia";
 import { toast } from "vue-sonner"; 
 
-const AUTH_URL_API = "https://acc-be.beel.my.id/api/auth";
-const PROFILE_FE_LOGIN_URL = "https://acc-fe.beel.my.id/auth/login"; 
+const AUTH_URL_API = import.meta.env.VITE_AUTH_API_URL|| "https://acc-be.beel.my.id/api/auth";
+const PROFILE_FE_LOGIN_URL = import.meta.env.VITE_AUTH_FE_LOGIN_URL || "https://acc-fe.beel.my.id/auth/login"; 
+const FE_BASE_URL = import.meta.env.VITE_FE_BASE_URL;
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -61,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
 
 
     loginRedirect() {
-      const callbackUrl = "http://localhost:5173/login-success"; 
+      const callbackUrl = `${FE_BASE_URL}/login-success`|| "http://localhost:5173/login-success"; 
       
       const encodedCallback = encodeURIComponent(callbackUrl); 
       
