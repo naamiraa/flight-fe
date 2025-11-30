@@ -2,8 +2,8 @@ import axios from "axios";
 import { defineStore } from "pinia";
 import { toast } from "vue-sonner"; 
 
-const AUTH_URL_API = import.meta.env.VITE_AUTH_API_URL|| 'http://2306240156-be.hafizmuh.site/api/auth';
-const PROFILE_FE_LOGIN_URL = import.meta.env.VITE_AUTH_FE_LOGIN_URL; 'http://2306240156-fe.hafizmuh.site/api/auth'
+const AUTH_URL_API = import.meta.env.VITE_AUTH_API_URL|| 'http://2306275166-be.hafizmuh.site/api/auth';
+const PROFILE_FE_LOGIN_URL = import.meta.env.VITE_AUTH_FE_LOGIN_URL || 'http://2306275166-fe.hafizmuh.site/auth/login';
 const FE_BASE_URL = import.meta.env.VITE_FE_BASE_URL;
 
 export const useAuthStore = defineStore('auth', {
