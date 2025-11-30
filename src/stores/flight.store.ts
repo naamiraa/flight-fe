@@ -326,7 +326,7 @@ export const useFlightStore = defineStore('flight', {
       this.returnFlights = [];
     },
 
-    async fetchReminders(interval: number = 3) {
+    async fetchReminders(interval: number = 3) { // 3 jam sebagai default
       this.loadingReminders = true;
       const token = localStorage.getItem('token');
       if (!token) { 
@@ -338,7 +338,10 @@ export const useFlightStore = defineStore('flight', {
         // Endpoint Backend: /flights/reminder?interval=X
         const response = await axios.get<CommonResponseInterface<FlightReminder[]>>(
           `${API_BASE_URL}/flights/reminder`, 
-          { params: { interval } }
+          // MENGIRIM PARAMETER INTERVAL
+          { params: { interval }, 
+            headers: { Authorization: `Bearer ${token}` } // Tambahkan token auth
+          }
         );
         this.reminders = response.data.data;
       } catch (err: any) {

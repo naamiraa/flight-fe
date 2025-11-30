@@ -80,18 +80,18 @@ const handlePayment = async () => {
 
         <!-- Status Badge -->
         <div>
-          <span 
-            v-if="bill?.status === 'PAID'"
-            class="px-4 py-1 rounded-full bg-green-100 text-green-700 font-semibold text-sm border border-green-300"
-          >
-            PAID
-          </span>
-          <span 
-            v-else
-            class="px-4 py-1 rounded-full bg-red-100 text-red-700 font-semibold text-sm border border-red-300"
-          >
-            UNPAID
-          </span>
+            <span 
+                v-if="bill?.status === 1"
+                class="px-4 py-1 rounded-full bg-green-100 text-green-700 font-semibold text-sm border border-green-300"
+            >
+                PAID
+            </span>
+            <span 
+                v-else
+                class="px-4 py-1 rounded-full bg-red-100 text-red-700 font-semibold text-sm border border-red-300"
+            >
+                UNPAID
+            </span>
         </div>
       </div>
     </div>
@@ -145,8 +145,7 @@ const handlePayment = async () => {
 
      
             <!-- payment timestamp -->
-            <div v-if="bill.status === 'PAID'" class="md:col-span-2">
-              <div class="bg-green-50 border border-green-200 p-5 rounded-xl flex items-center gap-3">
+            <div v-if="bill.status === 1" class="md:col-span-2"> <div class="bg-green-50 border border-green-200 p-5 rounded-xl flex items-center gap-3">
                 <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-700 text-xl">✓</div>
                 <div>
                   <p class="font-bold text-green-800">Payment Successful</p>
@@ -181,11 +180,10 @@ const handlePayment = async () => {
           </button>
 
           <button 
-            v-if="isCustomer && bill.status === 'UNPAID'"
-            @click="showPayModal = true"
-            class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg transition"
+              v-if="isCustomer && bill.status === 0" @click="showPayModal = true"
+              class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg transition"
           >
-            Pay Now
+              Pay Now
           </button>
         </div>
       </div>

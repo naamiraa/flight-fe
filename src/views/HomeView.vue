@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, computed } from "vue";
+import { onMounted, computed, ref } from "vue";
 import { useHomeStore } from "@/stores/home.store";
 import VStatCard from "@/components/home/VStatCard.vue";
 import VActionCard from "@/components/home/VActionCard.vue";
@@ -15,6 +15,7 @@ const homeStore = useHomeStore();
 const flightStore = useFlightStore();
 const authStore = useAuthStore();
 
+const selectedInterval = ref(3);
 const lastUpdated = computed(() => {
   if (!homeStore.dashboard?.lastUpdated) return 'Just now';
   return homeStore.dashboard.lastUpdated;
@@ -26,19 +27,24 @@ const isAdminOrAirline = computed(() =>
 );
 
 
+const loadReminders = () => {
+    if (isAdminOrAirline.value) {
+        flightStore.fetchReminders(selectedInterval.value);
+    }
+}
 onMounted(() => {
   homeStore.fetchDashboard();
 
-    if (isAdminOrAirline.value) {
-    flightStore.fetchReminders();
-  }
+  loadReminders();
 });
 
 const handleRefresh = () => {
   homeStore.fetchDashboard();
-  if (isAdminOrAirline.value) {
-    flightStore.fetchReminders();
-  }
+  loadReminders();
+};
+
+const handleIntervalChange = () => {
+    loadReminders();
 };
 </script>
 
@@ -184,12 +190,37 @@ const handleRefresh = () => {
 
         <!-- REMINDER SECTION -->
         <section v-if="isAdminOrAirline">
-          <VFlightReminderList 
-            :reminders="flightStore.reminders" 
-            :loading="flightStore.loadingReminders"
-            :role="userRole"
-            
-          />
+    
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
+                    <h2 class="text-xl font-bold text-gray-900">Upcoming Flight Reminders</h2>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <label class="text-sm text-gray-600 font-medium">Show next:</label>
+                    <select 
+                        v-model.number="selectedInterval"           
+                        @change="handleIntervalChange"
+                        class="px-3 py-1 border border-gray-300 rounded-lg text-sm font-medium"
+                    >
+                        <option :value="1">1 Hour</option>
+                        <option :value="3">3 Hours</option>
+                        <option :value="6">6 Hours</option>
+                        <option :value="12">12 Hours</option>
+                        <option :value="24">24 Hours</option>
+                        <option :value="48">48 Hours (2 Days)</option>
+                        <option :value="72">72 Hours (3 Days)</option>
+                        <option :value="168">1 Week</option>
+                        <option :value="999">All Upcoming ( > 1 Week)</option>
+                    </select>
+                </div>
+                </div>
+            <VFlightReminderList 
+                :reminders="flightStore.reminders" 
+                :loading="flightStore.loadingReminders"
+                :role="userRole"
+                :interval="selectedInterval" />
         </section>
 
         <!-- Info Banner -->

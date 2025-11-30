@@ -7,6 +7,7 @@ const props = defineProps<{
   reminders: FlightReminder[];
   loading: boolean;
   role: string; // 'Customer' | 'Superadmin' | 'FlightAirline'
+  interval: number;
 }>();
 
 const router = useRouter();
@@ -32,7 +33,7 @@ const viewBookings = (flightId: string) => {
     <div class="flex items-center gap-2 mb-4">
       <div class="w-1 h-6 bg-orange-500 rounded-full"></div>
       <h2 class="text-xl font-bold text-gray-900">
-        {{ role === 'Customer' ? 'Your Upcoming Flights' : 'Upcoming Departures (Next 3 Hours)' }}
+        {{ role === 'Customer' ? 'Your Upcoming Flights' : `Upcoming Departures` }}
       </h2>
     </div>
 

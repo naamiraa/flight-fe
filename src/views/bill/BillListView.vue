@@ -9,7 +9,11 @@ import { useRouter } from 'vue-router';
 const billStore = useBillStore();
 const authStore = useAuthStore();
 const router = useRouter();
-
+const getStatusString = (status: number) => {
+    if (status === 1) return 'PAID';
+    if (status === 0) return 'UNPAID';
+    return 'UNKNOWN';
+};
 
 // Cek Role
 const role = computed(() => authStore.user?.role || '');
@@ -70,9 +74,9 @@ const viewDetail = (id: string) => {
             <div class="flex-1 min-w-[150px]">
               <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Status</label>
               <select v-model="billStore.filters.status" class="w-full px-3 py-2 border rounded-lg bg-white focus:ring-2 focus:ring-blue-500 text-sm">
-                <option value="">Semua Status</option>
-                <option value="UNPAID">UNPAID</option>
-                <option value="PAID">PAID</option>
+                  <option value="">Semua Status</option>
+                  <option value="0">UNPAID</option>
+                  <option value="1">PAID</option>
               </select>
             </div>
 
@@ -165,12 +169,12 @@ const viewDetail = (id: string) => {
                 <td v-if="!isSuperadmin" class="p-4 font-medium text-slate-900">{{ bill.description }}</td>
                 <td class="p-4 text-right font-bold text-slate-900">{{ formatCurrency(bill.amount) }}</td>
                 <td class="p-4 text-center">
-                  <span v-if="bill.status === 'PAID'" class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
-                    PAID
-                  </span>
-                  <span v-else class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">
-                    UNPAID
-                  </span>
+                    <span v-if="bill.status === 1" class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
+                        PAID
+                    </span>
+                    <span v-else class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">
+                        UNPAID
+                    </span>
                 </td>
                 <td class="p-4 text-center">
                   <button @click="viewDetail(bill.billId)" class="text-blue-600 hover:text-blue-800 font-bold text-xs border border-blue-200 hover:border-blue-400 px-3 py-1 rounded transition">
