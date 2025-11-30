@@ -62,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
 
 
     loginRedirect() {
-      const callbackUrl = `${FE_BASE_URL}/login-success`|| "http://localhost:5173/login-success"; 
+      const callbackUrl = `${FE_BASE_URL}/login-success`; 
       
       const encodedCallback = encodeURIComponent(callbackUrl); 
       
