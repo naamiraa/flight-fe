@@ -2,8 +2,8 @@ import axios from "axios";
 import { defineStore } from "pinia";
 import { toast } from "vue-sonner"; 
 
-const AUTH_URL_API = import.meta.env.VITE_AUTH_API_URL|| "https://acc-be.beel.my.id/api/auth";
-const PROFILE_FE_LOGIN_URL = import.meta.env.VITE_AUTH_FE_LOGIN_URL || "https://acc-fe.beel.my.id/auth/login"; 
+const AUTH_URL_API = import.meta.env.VITE_AUTH_API_URL|| 'http://2306240156-be.hafizmuh.site/api/auth';
+const PROFILE_FE_LOGIN_URL = import.meta.env.VITE_AUTH_FE_LOGIN_URL; 'http://2306240156-fe.hafizmuh.site/api/auth'
 const FE_BASE_URL = import.meta.env.VITE_FE_BASE_URL;
 
 export const useAuthStore = defineStore('auth', {
@@ -61,26 +61,15 @@ export const useAuthStore = defineStore('auth', {
     },
 
 
-    // loginRedirect() {
-    //   const callbackUrl = `${FE_BASE_URL}/login-success`; 
-      
-    //   const encodedCallback = encodeURIComponent(callbackUrl); 
-      
-    //   console.log("Redirecting to:", `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`);
-    //   window.location.href = `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`;
-    // },
-
-
     loginRedirect() {
-      const base = (import.meta.env.VITE_FE_BASE_URL || "http://localhost:5173").replace(/\/$/, ''); 
+      const callbackUrl = 'http://2306165931-fe.hafizmuh.site/login-success'; 
       
-      const callbackPath = "/login-success"; 
-
-      const callbackUrl = `${base}${callbackPath}`; 
       const encodedCallback = encodeURIComponent(callbackUrl); 
+      
       console.log("Redirecting to:", `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`);
       window.location.href = `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`;
-     },
+    },
+
 
 
     // exchange token
