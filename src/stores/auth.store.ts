@@ -61,14 +61,26 @@ export const useAuthStore = defineStore('auth', {
     },
 
 
+    // loginRedirect() {
+    //   const callbackUrl = `${FE_BASE_URL}/login-success`; 
+      
+    //   const encodedCallback = encodeURIComponent(callbackUrl); 
+      
+    //   console.log("Redirecting to:", `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`);
+    //   window.location.href = `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`;
+    // },
+
+
     loginRedirect() {
-      const callbackUrl = `${FE_BASE_URL}/login-success`; 
+      const base = (import.meta.env.VITE_FE_BASE_URL || "http://localhost:5173").replace(/\/$/, ''); 
       
+      const callbackPath = "/login-success"; 
+
+      const callbackUrl = `${base}${callbackPath}`; 
       const encodedCallback = encodeURIComponent(callbackUrl); 
-      
       console.log("Redirecting to:", `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`);
       window.location.href = `${PROFILE_FE_LOGIN_URL}?redirect=${encodedCallback}`;
-    },
+     },
 
 
     // exchange token
