@@ -27,7 +27,7 @@ const authStore = useAuthStore();
 
 const route = useRoute(); 
 
-
+const defaultInterval = ref(3);
 const isCustomer = computed(() => authStore.user?.role === 'Customer');
 
 const { loadingAction } = storeToRefs(bookingStore);
@@ -274,6 +274,7 @@ const handleViewStatistics = () => {
         :reminders="flightStore.reminders" 
         :loading="flightStore.loadingReminders"
         role="Customer"
+        :interval="defaultInterval"
       />
     </div>
 
