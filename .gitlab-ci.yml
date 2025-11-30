@@ -29,7 +29,7 @@ docker-push:
     - docker build --build-arg VITE_API_URL=$VITE_API_URL --build-arg VITE_AUTH_API_URL=$VITE_AUTH_API_URL --build-arg VITE_AUTH_FE_LOGIN_URL=$VITE_AUTH_FE_LOGIN_URL --build-arg VITE_FE_BASE_URL=$VITE_FE_BASE_URL --build-arg VITE_LOYALTY_API_URL=$VITE_LOYALTY_API_URL -t $DOCKER_IMAGE_NAME:$IMAGE_TAG .
     - docker push $DOCKER_IMAGE_NAME:$IMAGE_TAG
   only:
-    - feat/bill-service
+    - deployment
     
 
 deploy:
@@ -56,6 +56,6 @@ deploy:
         "
 
   only:
-      - feat/bill-service
+      - deployment
 
     
