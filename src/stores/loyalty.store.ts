@@ -4,7 +4,7 @@ import { toast } from 'vue-sonner';
 import type { CouponResponse } from '@/interfaces/loyalty.interface';
 import { useAuthStore } from './auth.store';
 
-const LOYALTY_API_URL = import.meta.env.VITE_LOYALTY_API_URL || 'http://localhost:8082/api/loyalty'; 
+const LOYALTY_API_URL = import.meta.env.VITE_LOYALTY_API_URL; 
 
 export const useLoyaltyStore = defineStore('loyalty', {
   state: () => ({
